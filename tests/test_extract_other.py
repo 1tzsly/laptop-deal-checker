@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+import time
 
 import pytest
 
@@ -119,6 +120,12 @@ def test_screen(text: str, size: object, resolution: str, hz: object) -> None:
     assert extract_screen_hz(description=text).value == hz
 
 
+def test_a_long_ad_about_gaming_is_read_quickly() -> None:
+    started = time.perf_counter()
+    extract_screen_resolution(description="gaming jeux " * 700)  # 8 400 characters
+    assert time.perf_counter() - started < 1
+
+
 def test_rounded_screen_size_does_not_conflict() -> None:
     assert extract_screen_size("PC 15 pouces", "écran 15.6 pouces").value == 15.6
 
@@ -145,6 +152,16 @@ def test_rounded_screen_size_does_not_conflict() -> None:
         ("Très bon", "Acheté neuf à 15000 DH", "very_good"),
         ("Très bon", "la batterie ne fonctionne plus", "damaged"),
         ("Endommagé", "en très bon état", "unknown"),
+        ("unknown", "Écran cassé, sinon aucun problème", "damaged"),
+        ("Très bon", "Aucun écran cassé, tout fonctionne", "very_good"),
+        ("Très bon", "Pas d'écran cassé ni rayure", "very_good"),
+        ("Très bon", "Rien en panne", "very_good"),
+        ("Très bon", "Le PC n'est pas en panne", "very_good"),
+        ("unknown", "PC pas neuf mais propre", "unknown"),
+        ("unknown", "Ce PC coûte 15000 DH neuf", "unknown"),
+        ("unknown", "PC acheté 15000 DH neuf à Electroplanet", "unknown"),
+        ("unknown", "Acheté il y a 2 semaines, comme neuf", "like_new"),
+        ("unknown", "PC acheté hier, neuf sous emballage", "new"),
     ],
 )
 def test_condition(declared: str, text: str, expected: str) -> None:

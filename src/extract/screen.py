@@ -39,10 +39,10 @@ _PANEL = re.compile(
     r"(?:(?<![a-z])(?:ecran|dalle|affichage|screen|display)(?! ?(?:externe|port))[^\n.;,\d]{0,12}|\d ?(?:\"|''|pouces?) ?)"
     r"(?:w?qhd|fhd|full ?hd|1080p|wqxga|wuxga)(?: ?(?:\+|plus))?"
 )
-_NOT_THE_SCREEN = re.compile(
-    r"[^\n.;]*(?:gaming|jeux?|jouer|webcam|camera|hdmi|streaming|ecran externe|moniteur)[^\n.;]*"
-    r"(?:fhd|full ?hd|1080p|qhd|4k)[^\n.;]*"
-)
+# "Idéal pour jeux en 4K", "webcam 1080p"
+_CLAUSE = re.compile(r"[^\n.;]+")
+_NOT_THE_SCREEN = re.compile(r"gaming|jeux?|jouer|webcam|camera|hdmi|streaming|ecran externe|moniteur")
+_ANY_RESOLUTION = re.compile(r"fhd|full ?hd|1080p|qhd|4k")
 # "HDMI 2.1, 8K à 60 Hz" describes the port.
 _VIDEO_OUTPUT = re.compile(
     r"(?:hdmi|display ?port)[^\n]{0,40}?\d{2,3} ?hz|\b[48]k ?(?:a|@)? ?\d{2,3} ?hz"
@@ -75,6 +75,14 @@ def extract_screen_size(title: str = "", description: str = "") -> Extraction[fl
     return result
 
 
+def _without_other_screens(folded: str) -> str:
+    def clean(clause: re.Match[str]) -> str:
+        other = _NOT_THE_SCREEN.search(clause[0])
+        return " " if other and _ANY_RESOLUTION.search(clause[0], other.end()) else clause[0]
+
+    return _CLAUSE.sub(clean, folded)
+
+
 def _resolutions_in(text: str) -> list[str]:
     folded = fold(text)
     explicit = [
@@ -83,7 +91,7 @@ def _resolutions_in(text: str) -> list[str]:
     if explicit:
         return explicit
     panel = [m[0] for m in _PANEL.finditer(folded)]
-    folded = " ; ".join(panel) if panel else _NOT_THE_SCREEN.sub(" ", folded)
+    folded = " ; ".join(panel) if panel else _without_other_screens(folded)
     return [name for pattern, name in _NAMES if pattern.search(folded)]
 
 

@@ -16,10 +16,12 @@ _DROPDOWN = {
     "correct": Condition.FAIR,
     "endommage": Condition.DAMAGED,
 }
-# "Batterie neuve", "acheté neuf", "neuf à 1500 €" say nothing about the laptop today.
+# "Batterie neuve", "acheté 9000 DH neuf", "neuf à 1500 €", "pas neuf": the laptop is not new today.
 _OTHER_THINGS_NEW = re.compile(
     r"(?:batterie|chargeur|clavier|souris|ecran|ssd|disque|sacoche|ram|casque|tapis|manette|alim\w*)"
-    r"(?: \w+){0,2} neu(?:f|ve)s?\b|(?:achete\w*(?: \w+)?|reinitialise\w*|remis) (?:a )?neuf\b|neuf a \d+|prix (?:du |en )?neuf"
+    r"(?: \w+){0,2} neu(?:f|ve)s?\b|(?:achete\w*(?: \w+)?|reinitialise\w*|remis) (?:a )?neuf\b|neuf a \d+|prix (?:du |en )?neuf|"
+    r"\b(?:pas|plus|non) neuf\b|"
+    r"\b(?:achete|cout|vaut|valait|valeur)\w*(?:(?! (?:comme|presque|quasi|pratiquement|etat)\b)[^\n.,;]){0,30} neuf\b"
 )
 _SEALED = re.compile(
     r"sous (?:emballage|blister|scelle)|(?<!le )\bscelle(?:e|s|es)?\b|sealed|brand new|jamais (?:utilise|servi)|"
@@ -48,7 +50,10 @@ _MINOR_FAULT = re.compile(
     r"(?:chargeur|touche|webcam|camera|haut[ -]parleur|lecteur|port|souris)s?\b[^\n.;]{0,40}"
     r"(?:en panne|hors service|ne (?:fonctionne|marche)\w* (?:pas|plus)|a reparer)"
 )
-_NOT_DAMAGED = re.compile(r"(?:aucune?|sans|zero|0|pas de|jamais) (?:\w+ )?(?:panne|fissure|probleme|en panne)")
+_NOT_DAMAGED = re.compile(
+    r"(?:aucune?|sans|zero|0|pas de|jamais) (?:\w+ )?(?:panne|fissure|probleme|en panne)|(?:pas|rien) en panne|"
+    r"(?:aucune? |sans |pas d(?:e |')|ni )(?:ecran|carte mere|charniere) (?:casse|fissure|hs|mort)\w*"
+)
 _BATTERY = r"(?:batt?er(?:ie|y)|بطاري[ةه])"
 _DEAD_BATTERY = re.compile(
     rf"{_BATTERY} ?:? ?(?:(?:est|is) )?(?:completement |totalement )?"
