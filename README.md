@@ -1,5 +1,7 @@
 # laptop-deal-checker
 
+[![CI](https://github.com/1tzsly/laptop-deal-checker/actions/workflows/ci.yml/badge.svg)](https://github.com/1tzsly/laptop-deal-checker/actions/workflows/ci.yml)
+
 Paste a used gaming laptop ad from Morocco and get a verdict (`good deal`, `fair`,
 `poor value` or `overpriced`) with every number behind it. When there is nothing
 solid to compare with, it says `not enough data`.
@@ -61,6 +63,19 @@ search pages as HTML into `data/raw/` (git ignores them) and drop `--market`.
 
 `check` and `pages` accept `--json`. If `check` finds no single clear price in the
 text, it asks for `--price` instead of picking one.
+
+## Tech stack
+
+| Part | Tools |
+| --- | --- |
+| Reading, cleaning, comparing, command line | Python 3.12, standard library only |
+| The same cleaning and statistics in Spark, for practice | PySpark 4 |
+| Storage | PostgreSQL 16 |
+| Orchestration | Apache Airflow 3, one hourly DAG |
+| Local environment | Docker Compose |
+| Quality | pytest, Ruff, mypy (strict), GitHub Actions |
+
+Only the first row is needed to judge an ad. The rest is optional.
 
 ## How it works
 
