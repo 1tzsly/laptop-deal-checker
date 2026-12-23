@@ -26,6 +26,9 @@ _G = rf"(?:go|gb|gib|gigas?|g){_UNIT_END}"
 _T = rf"(?:to|tb|tera|t){_UNIT_END}"
 _RAM_SIZES = frozenset({4, 6, 8, 12, 16, 18, 20, 24, 32, 36, 40, 48, 64, 96, 128})
 _RAM_WORD = r"(?:ram|memoire vive|memoire ram|ddr|memory)"
+# Where a size may start. "8/16 Go RAM" offers a choice, so its 16 is not a claim, but the
+# slash in "i5-12450H/16 Go RAM" only separates two parts.
+_START = r"(?<![\d.,])(?<![^a-z0-9]\d/)(?<![^a-z0-9]\d\d/)(?<!\A\d/)(?<!\A\d\d/)"
 _DISK_NUMBERS = r"(?:118|120|128|240|250|256|480|500|512|1000|1024|2000|2048)"
 
 _NOISE = [
@@ -37,9 +40,9 @@ _NOISE = [
         rf"pcie(?: ?express)?(?: ?r)?(?: ?gen)?(?: ?[345](?! ?{_T})(?:\.\d)?)?(?: ?x ?\d)?",
         r"gen ?\d(?:\.\d)?(?: ?x ?\d)?",
         r"\bm\.?2\b(?: 22\d0)?",
-        rf"(?:(?:extensible|evolutif|evolutive|upgradable|maximum|max)[^\d\n]{{0,20}}|jusqu ?'?a |up to )\d+ ?(?:{_G}|{_T})",
+        # "RAM max 64 Go", but not "RTX 2060 Max-Q 16 Go"
+        rf"(?:(?:extensible|evolutif|evolutive|upgradable|maximum|max(?!(?: ?- ?| )?[qp]\b))[^\d\n]{{0,20}}|jusqu ?'?a |up to )\d+ ?(?:{_G}|{_T})",
         r"\b(?:emplacement|slot|port)s?\b[^\n,;]{0,30}(?:ssd|hdd|nvme|ram)",
-        r"\(? ?\d+ ?(?:go|gb|g)? ?\+ ?\d+ ?(?:go|gb|g) ?\)",
         r"windows ?1[01]",
     )
 ]
@@ -47,11 +50,27 @@ _NOISE = [
 _VIDEO_DDR = re.compile(r"(?<![a-z])ddr ?6(?!\d)")
 # The digit of "DDR4" must never be read as a size.
 _DDR = re.compile(r"(?<![a-z])(?:lp ?)?ddr ?[345]?[lx]?(?![a-z])")
-_TWO_DRIVES = re.compile(rf"(?<!\d)(\d) ?{_T} ?(?:plus|et|\+) ?(\d) ?{_T}")
+# "16 Go (8+8) RAM", "1 To SSD (512 Go + 512 Go)": the total is already stated.
+_BREAKDOWN = re.compile(
+    rf"(\d ?(?:{_G}|{_T})(?: \w+){{0,3}}) ?\( ?\d+ ?(?:{_G})? ?\+ ?\d+ ?(?:{_G})? ?\)"
+)
+# "RAM 8+8 Go" is two sticks. "RTX 4060 8 Go + 8 Go RAM" is video memory, then RAM.
+_TWO_STICKS = re.compile(
+    rf"(?:(?P<gpu>\b(?:rtx|gtx|rx|mx) ?\d{{3,4}}(?:(?!{_RAM_WORD})[^\d\n]){{0,12}})|(?P<label>(?<![a-z]){_RAM_WORD}\b[^\d\n;,]{{0,12}}))?"
+    rf"{_START}(?P<first>\d{{1,2}}) ?(?:{_G})? ?\+ ?(?P<second>\d{{1,2}}) ?{_G}"
+    r"(?! ?(?:de )?(?:v ?ram|gddr|dedie|video|memoire (?:video|graphi)|graphi|carte|gpu|rtx|gtx|rx|nvidia|geforce|radeon))"
+)
+# "1 To + 1 To", "SSD 1 To + SSD 1 To", but not "1 To + 1 To HDD"
+_TWO_DRIVES = re.compile(
+    rf"(?<!\d)(\d) ?{_T}(?: ssd)? ?(?:plus|et|\+) ?(?:ssd )?(\d) ?{_T}(?! ?(?:hdd|hhd|disque))"
+)
 # "double SSD (500 Go & 256 Go)", or "NVMe SSD: 256 Go" then "SSD 2: 500 Go" on the next line
-_DOUBLE_SSD = re.compile(rf"(?:double|deux|2) ssd ?\(? ?(\d{{3,4}}) ?{_G} ?(?:&|\+|et|,|/) ?(\d{{3,4}}) ?{_G}")
+_DOUBLE_SSD = re.compile(
+    rf"(?:(?:double|deux|2) ssd ?\(?|ssd ?\() ?(\d{{3,4}}) ?{_G} ?(?:&|\+|et|,|/) ?(\d{{3,4}}) ?{_G}"
+)
 _SECOND_SSD = re.compile(r"(?<=[a-z0-9])[^\w\n]*\n[^\w\n]*(?:ssd|nvme) ?2 ?:")
-_KIT_BEFORE = re.compile(rf"(?<!\d)([1-4]) ?[x*] ?(\d{{1,2}}) ?{_G}")
+# "2x8 Go", "2 x 512 Go SSD", "2x1 To"
+_KIT_BEFORE = re.compile(rf"(?<!\d)([1-4]) ?[x*] ?(?:(\d{{1,4}}) ?{_G}|(\d) ?{_T})")
 _KIT_AFTER = re.compile(rf"(?<!\d)(\d{{1,2}}) ?{_G} ?[x*] ?([1-4])(?!\d)")
 
 _VRAM = [
@@ -66,17 +85,19 @@ _VRAM = [
 _RAM = [
     re.compile(p)
     for p in (
-        rf"(?<![\d.,/])(\d{{1,3}})(?:\.0)? ?(?:{_G})? ?(?:de |of )?(?:memoire )?\(? ?{_RAM_WORD}(?![a-z])",
+        rf"{_START}(\d{{1,3}})(?:\.0)? ?(?:{_G})? ?(?:de |of )?(?:memoire )?\(? ?{_RAM_WORD}(?![a-z])",
         rf"(?<![\d.,])(\d{{1,2}}) ?(?:{_G})? ?ddr(?![a-z])",
         rf"(?<![a-z]){_RAM_WORD}\b[^\d\n;,]{{0,25}}(\d{{1,3}})(?:\.0)?(?![\d.]|/\d| ?{_T}| ?(?:x|pouce|\"))(?: ?{_G})?",
         rf"(?<![a-z])memoire\b[^\d\n;,]{{0,12}}(\d{{1,3}}) ?{_G}",
-        rf"(?<![\d.,/])(\d{{1,3}}) ?{_G} (?:de )?memoire\b",
+        rf"{_START}(\d{{1,3}}) ?{_G} (?:de )?memoire\b",
     )
 ]
 # "16/512", "16Go/512Go", "32/1tb"
 _SHORTHAND = re.compile(
-    rf"(?<![\d.,/])(\d{{1,2}}) ?(?:{_G})? ?/ ?(?=(?:{_DISK_NUMBERS}(?!\d)|[124] ?{_T}))"
+    rf"{_START}(\d{{1,2}}) ?(?:{_G})? ?/ ?(?=(?:{_DISK_NUMBERS}(?!\d)|[124] ?{_T}))"
 )
+# In "RTX 4060 8 Go/512 Go SSD/16 Go RAM" the first size is video memory, not RAM.
+_ENDS_WITH_GPU = re.compile(r"\b(?:rtx|gtx|rx|mx) ?\d{3,4}[^\d\n]{0,12}\Z")
 # "i5 12500H/16/RTX 3050"
 _BETWEEN_SLASHES = re.compile(r"(?<=[a-z])/(8|16|24|32|64)/(?=[a-z ])")
 _BARE_SIZE = re.compile(rf"(?<![\d.,])(\d{{1,3}}) ?{_G}")
@@ -124,30 +145,47 @@ def _snap(size: float) -> int:
     return round(size)
 
 
+def _kit_total(match: re.Match[str]) -> str:
+    count, gigabytes, terabytes = match.groups()
+    return f"{int(count) * int(gigabytes)} go" if gigabytes else f"{int(count) * int(terabytes)} to"
+
+
+def _sticks_total(match: re.Match[str]) -> str:
+    total = int(match["first"]) + int(match["second"])
+    # Two different sizes with no "RAM" before them may be video memory and RAM.
+    two_sticks = match["label"] or match["first"] == match["second"]
+    if match["gpu"] or not two_sticks or total not in _RAM_SIZES:
+        return match[0]
+    return f"{match['label'] or ''}{total} go"
+
+
 def read_capacities(text: str) -> Capacities:
     rest = _DDR.sub("ddr", _VIDEO_DDR.sub("gddr", fold(text)))
     for pattern in _NOISE:
         rest = pattern.sub(" ", rest)
+    rest = _TWO_STICKS.sub(_sticks_total, _BREAKDOWN.sub(r"\1 ", rest))
     rest = _TWO_DRIVES.sub(lambda m: f"{int(m[1]) + int(m[2])} to", rest)
-    rest = _DOUBLE_SSD.sub(r"ssd \1 go + ssd \2 go", rest)
+    rest = _DOUBLE_SSD.sub(lambda m: f"ssd {_snap(int(m[1])) + _snap(int(m[2]))} go", rest)
     rest = _SECOND_SSD.sub(" + ssd ", rest)
-    rest = _KIT_BEFORE.sub(lambda m: f"{int(m[1]) * int(m[2])} go", rest)
+    rest = _KIT_BEFORE.sub(_kit_total, rest)
     rest = _KIT_AFTER.sub(lambda m: f"{int(m[1]) * int(m[2])} go", rest)
     for pattern in _VRAM:
         rest = pattern.sub(" ; ", rest)
 
     ram: list[int] = []
+    ram_or_vram: list[int] = []  # used only when no other size is claimed as RAM
 
     def claim(match: re.Match[str]) -> str:
         if int(match[1]) not in _RAM_SIZES:
             return match[0]
-        ram.append(int(match[1]))
+        after_gpu = match.re is _SHORTHAND and _ENDS_WITH_GPU.search(match.string[: match.start()])
+        (ram_or_vram if after_gpu else ram).append(int(match[1]))
         return " , "
 
     for pattern in (_SHORTHAND, _BETWEEN_SLASHES, *_RAM):
         rest = pattern.sub(claim, rest)
     bare = [int(m[1]) for m in _BARE_SIZE.finditer(rest) if int(m[1]) in _RAM_SIZES]
-    return Capacities(tuple(ram), tuple(bare), tuple(_read_disks(rest)))
+    return Capacities(tuple(ram or ram_or_vram), tuple(bare), tuple(_read_disks(rest)))
 
 
 def _read_disks(text: str) -> list[Disk]:
@@ -169,16 +207,22 @@ def _read_segment(segment: str) -> list[Disk]:
     # "SSD 512 Go + HDD 1 To" puts the label first, "512 Go SSD + 1 To HDD" last.
     label_first = bool(labels and sizes and labels[0][0] < sizes[0][0])
     disks: list[Disk] = []
-    for start, end, size, bare in sizes:
+    for index, (start, end, size, bare) in enumerate(sizes):
         reach = 6 if bare else 30
-        before = [x for x in free if 0 <= start - x[1] <= reach]
-        after = [x for x in free if 0 <= x[0] - end <= min(reach, 15)]
+        # In "1 To + 256 Go SSD" the label belongs to 256 Go: it cannot jump over a size.
+        previous_end = max((s[1] for s in sizes[:index] if not s[3]), default=0)
+        next_start = min((s[0] for s in sizes[index + 1 :] if not s[3]), default=len(segment))
+        before = [x for x in free if x[0] >= previous_end and 0 <= start - x[1] <= reach]
+        after = [x for x in free if x[1] <= next_start and 0 <= x[0] - end <= min(reach, 15)]
         choice = (before[-1:] or after[:1]) if label_first else (after[:1] or before[-1:])
         if choice:
             free.remove(choice[0])
             disks.append(Disk(size, choice[0][2]))
         elif not bare:
             disks.append(Disk(size, "unknown"))
+    if [disk.kind for disk in disks].count("unknown") == 1 and "hdd" in {disk.kind for disk in disks}:
+        # "512 Go + 1 To HDD": the drive that is not the hard disk is the SSD.
+        disks = [Disk(d.size_gb, "ssd") if d.kind == "unknown" else d for d in disks]
     ssds = {disk.size_gb or 0 for disk in disks if disk.kind == "ssd"}
     if len(ssds) > 1 and not re.search(r"\bou\b|\bor\b", segment):
         # "256 Go SSD NVMe + 1 To SSD": two drives in the same laptop.

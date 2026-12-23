@@ -23,6 +23,27 @@ from src.extract.capacity import extract_ram, extract_storage
         ("رام 16 جيجا", 16),
         ("RAM 8 Go extensible jusqu'à 64 Go", 8),
         ("i7/16ddr4/512gb", 16),
+        ("RTX 2060 Max-Q 16 Go RAM", 16),  # "Max-Q" is a kind of GPU, not a maximum
+        ("GTX 1650 Max Q, 8Go/512Go", 8),
+        ("RAM max 64 Go", "unknown"),
+        ("RAM 8+8 Go DDR4", 16),
+        ("RAM : 8 Go + 8 Go", 16),
+        ("16 Go (8+8) RAM", 16),
+        ("RTX 3050 4 Go + 16 Go RAM", 16),
+        ("RTX 4060 8 Go + 8 Go RAM", 8),
+        ("RAM 16 Go + 8 Go DDR5", 24),
+        ("RTX 4060 8 Go/512 Go SSD/16 Go RAM", 16),  # 8 Go is the GPU's own memory
+        ("RTX 4060 16/512", 16),
+        ("RTX 3050 8/512", 8),
+        ("i5-12450H/8GB/512GB SSD/RTX 3050", 8),
+        ("i7/16/512/RTX 4060", 16),
+        ("RTX 4060/16Go RAM/1To SSD", 16),
+        ("8/16 Go RAM", "unknown"),  # a choice of two sizes
+        ("Asus TUF, RAM 8/16 Go", "unknown"),
+        ("GTX 1650 RAM 8+8 Go", 16),
+        ("RAM (8+8 Go)", 16),
+        ("RAM 16 Go + 4 Go VRAM", 16),
+        ("RAM 16 Go + 4 Go carte graphique", 16),
         ("RAM DDR4, 512 Go SSD", "unknown"),
         ("512 Go SSD", "unknown"),
     ],
@@ -96,6 +117,17 @@ def test_ram_conflict() -> None:
         ("Disque dur 1 To", 1024, "unknown"),
         ("3 To au total (3,12 TB SSD/HDD)", "unknown", "ssd+hdd"),
         ("16 Go RAM", "unknown", "unknown"),
+        ("1 To + 256 Go SSD", 256, "ssd"),  # the label belongs to the size next to it
+        ("512 Go + 1 To HDD", 512, "ssd+hdd"),  # the other drive of a named HDD is the SSD
+        ("1 To HDD", 1024, "hdd"),
+        ("Double SSD (512 Go + 512 Go)", 1024, "ssd"),
+        ("1 To SSD (512 Go + 512 Go)", 1024, "ssd"),
+        ("512 Go SSD x4", 512, "ssd"),
+        ("2 x 512 Go SSD", 1024, "ssd"),
+        ("2x1To SSD NVMe", 2048, "ssd"),
+        ("SSD 1 To + SSD 1 To", 2048, "ssd"),
+        ("1 To SSD + 1 To HDD", 1024, "ssd+hdd"),
+        ("1 To + 1 To HDD", 1024, "ssd+hdd"),
     ],
 )
 def test_storage(text: str, size: object, kind: str) -> None:
