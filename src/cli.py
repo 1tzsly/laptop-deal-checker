@@ -29,6 +29,7 @@ from src.config import (
     Settings,
     load_settings,
 )
+from src.console import use_utf8
 from src.ingest.avito_html import AvitoNextDataHtmlSource
 from src.ingest.privacy import redact_contacts
 from src.ingest.source import SourceError
@@ -152,12 +153,13 @@ def to_json(report: Report) -> dict[str, Any]:
 
 def run_check(args: argparse.Namespace) -> int:
     if args.file:
-        text = args.file.read_text(encoding="utf-8")
+        text = args.file.read_text(encoding="utf-8-sig")  # Notepad may add a byte order mark
     elif args.text:
         text = " ".join(args.text)
     else:
         if sys.stdin.isatty():
-            print("Paste the ad (title on the first line), then press Ctrl-D:", file=sys.stderr)
+            end = "Ctrl-Z and Enter" if os.name == "nt" else "Ctrl-D"
+            print(f"Paste the ad (title on the first line), then press {end}:", file=sys.stderr)
         text = sys.stdin.read()
     title, _, description = redact_contacts(text.strip()).partition("\n")
     if not title:
@@ -269,6 +271,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    use_utf8()
     args = build_parser().parse_args(argv)
     try:
         return int(args.run(args))

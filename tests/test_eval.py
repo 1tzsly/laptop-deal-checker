@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import csv
+import io
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -9,6 +11,7 @@ import pytest
 from src.eval.evaluate import DEFAULT_LABELS, FieldScore, evaluate, load_labels, main, render
 from src.models import SPEC_FIELDS
 from tests.conftest import FIXTURES
+from tests.fixtures.build_pages import KATANAS, next_data, page
 
 
 def write_labels(path: Path, *ads: dict[str, object]) -> Path:
@@ -102,6 +105,16 @@ def test_sample_file_never_shows_a_guess() -> None:
     assert all((score.precision or 0) >= 0.95 for score in scores.values())
     text = render(scores, len(labels), show_errors=True)
     assert all(name in text for name in SPEC_FIELDS)
+
+
+def test_template_can_be_redirected_on_windows(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    page_file = tmp_path / "page.html"
+    page_file.write_text(page(next_data([KATANAS[0] | {"title": "PC portable gamer 🔥"}])), encoding="utf-8")
+    redirected = io.BytesIO()
+    monkeypatch.setattr("sys.stdout", io.TextIOWrapper(redirected, encoding="cp1252"))
+    assert main(["--pages", str(page_file), "--template", "1"]) == 0
+    sys.stdout.flush()
+    assert "🔥" in redirected.getvalue().decode("utf-8")
 
 
 def test_template_starts_without_labels(capsys: pytest.CaptureFixture[str]) -> None:

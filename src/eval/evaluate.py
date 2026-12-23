@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from src.config import PROJECT_ROOT
+from src.console import use_utf8
 from src.extract.specs import extract_specs
 from src.ingest.avito_html import AvitoNextDataHtmlSource
 from src.ingest.source import SourceError
@@ -197,6 +198,7 @@ def template(ads: Sequence[RawAd], count: int, seed: int = 0) -> dict[str, Any]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    use_utf8()
     parser = argparse.ArgumentParser(prog="python -m src.eval.evaluate", description="Score the spec extractors.")
     parser.add_argument("labels", type=Path, nargs="?", default=DEFAULT_LABELS, help=".json or .csv label file")
     parser.add_argument("--pages", type=Path, help="saved pages to look up ads that are labelled by id only")

@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import io
 import json
+import sys
 from pathlib import Path
 
 import pytest
 
 from src.cli import main
 from tests.conftest import FIXTURES
+from tests.fixtures.build_pages import KATANAS, next_data, page
 
 KATANA = (
     "MSI Katana 15 gamer\nIntel Core i7-12650H, RTX 4060 8 Go, 32 Go RAM, 1 To SSD, très bon état"
@@ -127,6 +129,22 @@ def test_price_and_text_can_come_from_standard_input(
     out = capsys.readouterr().out
     assert json.loads(out)["asking_price_dh"] == 9500
     assert "00 00 00" not in out
+
+
+def test_ad_file_and_redirected_output_work_on_windows(
+    references: list[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Notepad may start the file with a byte order mark, and Windows opens "> report.txt" as cp1252.
+    ad = tmp_path / "ad.txt"
+    ad.write_text("Achète PC portable gamer", encoding="utf-8-sig")
+    assert main(["check", *references, "--price", "9500", "--file", str(ad)]) == 1  # a wanted ad
+    page_file = tmp_path / "page.html"
+    page_file.write_text(page(next_data([KATANAS[0] | {"title": "MSI Katana 15 🔥 حاسوب"}])), encoding="utf-8")
+    redirected = io.BytesIO()
+    monkeypatch.setattr("sys.stdout", io.TextIOWrapper(redirected, encoding="cp1252"))
+    assert main(["pages", *references, str(page_file)]) == 0
+    sys.stdout.flush()
+    assert "MSI Katana 15 🔥 حاسوب" in redirected.getvalue().decode("utf-8")
 
 
 def test_missing_price_is_an_error(references: list[str], capsys: pytest.CaptureFixture[str]) -> None:
