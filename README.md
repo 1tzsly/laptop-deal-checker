@@ -1,4 +1,4 @@
-# morocco-tech-price-tracker
+# laptop-deal-checker
 
 Paste a used gaming laptop ad from Morocco and get a verdict (`good deal`, `fair`,
 `poor value` or `overpriced`) with every number behind it. When there is nothing
@@ -22,8 +22,8 @@ yourself and the tool reads the files.
 The tool needs Python 3.12 and nothing else.
 
 ```bash
-git clone https://github.com/1tzsly/morocco-tech-price-tracker.git
-cd morocco-tech-price-tracker
+git clone https://github.com/1tzsly/laptop-deal-checker.git
+cd laptop-deal-checker
 python -m src.cli check --market tests/fixtures --price 9500 --condition "Très bon" \
   "MSI Katana 15 gamer, i7-12650H, RTX 4060 8 Go, 32 Go RAM, 1 To SSD"
 ```

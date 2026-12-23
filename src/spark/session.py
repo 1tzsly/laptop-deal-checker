@@ -17,7 +17,7 @@ def local_session() -> SparkSession:
     os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
     return (
         SparkSession.builder.master("local[2]")
-        .appName("morocco-tech-price-tracker")
+        .appName("laptop-deal-checker")
         .config("spark.sql.shuffle.partitions", "2")
         .config("spark.ui.enabled", "false")
         .config("spark.executorEnv.PYTHONPATH", str(PROJECT_ROOT))
