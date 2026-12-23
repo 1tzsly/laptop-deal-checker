@@ -36,16 +36,17 @@ def many_ads(raw_ads: list[RawAd]) -> list[RawAd]:
     """The fixture ads plus reposts, repeated ids and copies at other prices."""
     rng = random.Random(7)
     ads = [*raw_ads, make_ad("MSI Cyborg 15 A13VE", "i7, 16 Go RAM, 512 Go SSD", id="likely-cpu")]
-    for number in range(150):
+    for number in range(300):
         ad = rng.choice(raw_ads)
-        price = ad.price and ad.price + rng.randrange(-900, 900)
-        date = rng.choice([f"2026-12-{rng.randrange(1, 22):02d}T10:00:00Z", "il y a 2 mois", "unknown"])
+        price = rng.choice([ad.price, 1, None, ad.price and ad.price + rng.randrange(-900, 900)])
+        date = rng.choice([f"2026-12-{rng.randrange(1, 22):02d}T10:00:00Z", ad.date, "il y a 2 mois", "unknown"])
         ads.append(
             rng.choice(
                 [
                     replace(ad, id=f"copy-{number}", price=price, description=f"{ad.description} numero {number}"),
                     replace(ad, id=f"repost-{number}", price=price, date=date),
                     replace(ad, price=price, date=date),
+                    replace(ad, date=date, description=f"{ad.description} modifié {number}"),
                 ]
             )
         )
@@ -56,7 +57,8 @@ def many_ads(raw_ads: list[RawAd]) -> list[RawAd]:
 def frames(
     spark: SparkSession, many_ads: list[RawAd], parts: PartsPriceTable, settings: Settings
 ) -> tuple[DataFrame, DataFrame]:
-    return clean_frames(raw_frame(spark, many_ads), parts, settings)
+    # Shuffled over many partitions, or Spark would see the ads in the same order as Python.
+    return clean_frames(raw_frame(spark, many_ads).repartition(8), parts, settings)
 
 
 def test_cleaning_matches_python(

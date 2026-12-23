@@ -59,10 +59,18 @@ def ingest_file(connection: Any, page: Path) -> int:
                     price = EXCLUDED.price, city = EXCLUDED.city, date = EXCLUDED.date,
                     condition = EXCLUDED.condition, seller_type = EXCLUDED.seller_type,
                     ingested_at = now()
-                -- Pages can be loaded out of order: never replace an ad by an older copy.
-                -- Relative dates ("il y a 2 mois") count as oldest, as in sort_date().
-                WHERE CASE WHEN EXCLUDED.date ~ '^[0-9]{4}' THEN EXCLUDED.date ELSE '' END COLLATE "C"
-                   >= CASE WHEN raw_ads.date ~ '^[0-9]{4}' THEN raw_ads.date ELSE '' END COLLATE "C"
+                -- Pages can be loaded in any order, so the copy to keep is chosen as in
+                -- _latest_copies(): latest date, then lowest price, then text. Relative
+                -- dates ("il y a 2 mois") count as oldest.
+                WHERE (
+                    CASE WHEN EXCLUDED.date ~ '^[0-9]{4}' THEN EXCLUDED.date ELSE '' END COLLATE "C",
+                    -COALESCE(EXCLUDED.price, 2147483647),
+                    EXCLUDED.title COLLATE "C", EXCLUDED.description COLLATE "C"
+                ) >= (
+                    CASE WHEN raw_ads.date ~ '^[0-9]{4}' THEN raw_ads.date ELSE '' END COLLATE "C",
+                    -COALESCE(raw_ads.price, 2147483647),
+                    raw_ads.title COLLATE "C", raw_ads.description COLLATE "C"
+                )
                 """,
                 [_raw_row(ad) for ad in ads],
             )

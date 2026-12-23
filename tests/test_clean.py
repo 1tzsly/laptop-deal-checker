@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from src.clean.pipeline import CleanResult, clean_ads, clean_one
@@ -80,6 +82,26 @@ def test_the_latest_repost_is_kept(cleaned: CleanResult) -> None:
     kept = {ad.id: ad.price for ad in cleaned.accepted}
     assert kept["1310"] == 8600
     assert "1003" not in kept
+
+
+def test_an_old_copy_does_not_outlive_a_change_to_the_ad(settings: Settings) -> None:
+    title = "HP Victus 15 RTX 4050"
+    old = make_ad(title, price=8000, date="2026-12-01T00:00:00Z")
+    for changed in (replace(old, price=1), replace(old, price=None), replace(old, title="Cherche " + title)):
+        result = clean_ads([old, replace(changed, date="2026-12-20T00:00:00Z")], settings)
+        assert result.accepted == []
+        assert R.DUPLICATE in {ad.reason for ad in result.rejected}
+
+
+def test_the_copy_that_is_kept_does_not_depend_on_reading_order(settings: Settings) -> None:
+    copies = [
+        make_ad("HP Victus 15 RTX 4050", text, price)
+        for text in ("i5-12450H", "i5-13420H", "i7-13620H")
+        for price in (8000, 7500, None)
+    ]
+    kept = {clean_ads(order, settings).accepted[0].specs.cpu for order in (copies, copies[::-1], copies[4:] + copies[:4])}
+    assert len(kept) == 1
+    assert clean_ads(copies, settings).accepted[0].price == 7500
 
 
 def test_short_ads_are_not_merged_as_reposts(settings: Settings) -> None:

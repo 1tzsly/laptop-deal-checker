@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
@@ -69,42 +70,50 @@ def clean_one(ad: RawAd, settings: Settings) -> CleanAd | RejectionReason:
 
 def sort_date(date: str) -> str:
     """ISO timestamps sort as text; relative dates ("il y a 2 mois") sort as oldest."""
-    return date if date[:4].isdigit() else ""
+    return date if re.match(r"[0-9]{4}", date) else ""
 
 
 def clean_ads(ads: Iterable[RawAd], settings: Settings) -> CleanResult:
+    # Repeated listings go first: an old copy must not survive because the seller has
+    # since changed the ad into something that gets rejected.
+    latest, repeats = _latest_copies(ads)
+    rejected = [RejectedAd(ad.id, ad.title, RejectionReason.DUPLICATE) for ad in repeats]
     accepted: list[CleanAd] = []
-    rejected: list[RejectedAd] = []
-    for ad in ads:
+    for ad in latest:
         outcome = clean_one(ad, settings)
         if isinstance(outcome, CleanAd):
             accepted.append(outcome)
         else:
             rejected.append(RejectedAd(ad.id, ad.title, outcome))
-    # The same listing seen on two pages first, then the same laptop posted twice.
-    for key in (_by_id, _by_fingerprint):
-        accepted, repeats = _keep_latest(accepted, key)
-        rejected += [RejectedAd(ad.id, ad.title, RejectionReason.DUPLICATE) for ad in repeats]
+    accepted, reposts = _latest_posts(accepted)
+    rejected += [RejectedAd(ad.id, ad.title, RejectionReason.DUPLICATE) for ad in reposts]
     return CleanResult(accepted, rejected)
 
 
-def _by_id(ad: CleanAd) -> str:
-    return ad.id
+# Spark and PostgreSQL repeat the two orders below, so neither may leave a tie.
 
 
-def _by_fingerprint(ad: CleanAd) -> str:
-    return ad.fingerprint
+def _latest_copies(ads: Iterable[RawAd]) -> tuple[list[RawAd], list[RawAd]]:
+    """One copy of each listing id: latest date, then lowest price, then text."""
+
+    def rank(ad: RawAd) -> tuple[str, float, str, str]:
+        price = float("inf") if ad.price is None else ad.price
+        return (sort_date(ad.date), -price, ad.title, ad.description)
+
+    return _first_of_each(sorted(ads, key=rank, reverse=True), lambda ad: ad.id)
 
 
-def _keep_latest(
-    ads: list[CleanAd], key: Callable[[CleanAd], str]
-) -> tuple[list[CleanAd], list[CleanAd]]:
-    # Latest date, then lowest price, then id: a total order, so Spark can repeat it.
+def _latest_posts(ads: list[CleanAd]) -> tuple[list[CleanAd], list[CleanAd]]:
+    """One ad for each laptop posted several times: latest date, then lowest price, then id."""
     ordered = sorted(ads, key=lambda ad: (ad.price, ad.id))
     ordered.sort(key=lambda ad: sort_date(ad.date), reverse=True)
-    kept: dict[str, CleanAd] = {}
-    repeats: list[CleanAd] = []
-    for ad in ordered:
+    return _first_of_each(ordered, lambda ad: ad.fingerprint)
+
+
+def _first_of_each[T](ads: list[T], key: Callable[[T], str]) -> tuple[list[T], list[T]]:
+    kept: dict[str, T] = {}
+    repeats: list[T] = []
+    for ad in ads:
         if key(ad) in kept:
             repeats.append(ad)
         else:

@@ -13,7 +13,7 @@ from collections.abc import Iterable
 from dataclasses import astuple
 from typing import Any
 
-from pyspark.sql import DataFrame, SparkSession, Window
+from pyspark.sql import Column, DataFrame, SparkSession, Window
 from pyspark.sql import functions as F
 
 from src.clean.pipeline import clean_one, sort_date
@@ -52,15 +52,17 @@ def clean_frames(
         }
 
     clean_udf = F.udf(clean_row, CLEANED_SCHEMA)
-    judged = raw.select(
+    latest, repeated_ids = _keep_first(raw, "id", _newest_copy())
+    judged = latest.select(
         *[c for c in raw.columns if c not in ("condition", "description")],
         clean_udf(*[F.col(name) for name in RAW_SCHEMA.fieldNames()]).alias("clean"),
     ).select("*", "clean.*")
     judged = judged.drop("clean").persist()
 
     kept = judged.where(F.col("reason").isNull())
-    unique_ids, repeated_ids = _keep_latest(kept, "id")
-    accepted, reposts = _keep_latest(unique_ids, "fingerprint")
+    accepted, reposts = _keep_first(
+        kept, "fingerprint", [F.desc("sort_date"), F.asc("price"), F.asc("id")]
+    )
     rejected = judged.where(F.col("reason").isNotNull()).select("id", "title", "reason")
     for repeats in (repeated_ids, reposts):
         rejected = rejected.unionByName(
@@ -69,9 +71,14 @@ def clean_frames(
     return accepted.drop("reason"), rejected
 
 
-def _keep_latest(frame: DataFrame, key: str) -> tuple[DataFrame, DataFrame]:
-    order = Window.partitionBy(key).orderBy(F.desc("sort_date"), F.asc("price"), F.asc("id"))
-    ranked = frame.withColumn("_rank", F.row_number().over(order))
+def _newest_copy() -> list[Column]:
+    """Latest date, then lowest price, then text: the order used by the Python version."""
+    exact_date = F.when(F.col("date").rlike("^[0-9]{4}"), F.col("date")).otherwise("")
+    return [F.desc(exact_date), F.asc_nulls_last("price"), F.desc("title"), F.desc("description")]
+
+
+def _keep_first(frame: DataFrame, key: str, order: list[Column]) -> tuple[DataFrame, DataFrame]:
+    ranked = frame.withColumn("_rank", F.row_number().over(Window.partitionBy(key).orderBy(*order)))
     return (
         ranked.where("_rank = 1").drop("_rank"),
         ranked.where("_rank > 1").drop("_rank"),

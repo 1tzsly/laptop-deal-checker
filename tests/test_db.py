@@ -10,12 +10,13 @@ from typing import Any
 
 import pytest
 
-from src.clean.pipeline import CleanResult
+from src.clean.pipeline import CleanResult, clean_ads
 from src.compare.group_stats import group_stats
 from src.compare.matching import used_market
 from src.compare.reference import PartsPriceTable
 from src.config import Settings
 from src.db.repository import create_schema, find_new_files, ingest_file, refresh
+from src.ingest.avito_html import AvitoNextDataHtmlSource
 from src.ingest.source import SourceError
 from src.models import RawAd
 from tests.conftest import FIXTURES
@@ -144,6 +145,29 @@ def test_relative_dates_count_as_oldest(connection: Any, tmp_path: Path) -> None
     ingest_file(connection, exact)
     ingest_file(connection, relative)
     assert rows(connection, "SELECT price FROM raw_ads") == [(8000,)]
+
+
+def test_the_kept_copy_matches_python_whatever_the_loading_order(
+    connection: Any, tmp_path: Path, parts: PartsPriceTable, settings: Settings
+) -> None:
+    versions: list[dict[str, Any]] = [
+        {"price": 8000}, {"price": 7500}, {"price": 7500, "title": "MSI Katana 15 i7"}, {"price": 9000, "day": 1},
+    ]  # fmt: skip
+    for changes in (versions, [*versions, {"price": 1, "day": 20}]):  # the seller typed 1 DH in the end
+        pages = []
+        for number, change in enumerate(changes):
+            path = tmp_path / f"{number}.html"
+            path.write_text(page(next_data([KATANAS[0] | {"day": 5} | change])), encoding="utf-8")
+            pages.append(path)
+        expected = clean_ads(AvitoNextDataHtmlSource(tmp_path).read(), settings)
+        for order in (pages, pages[::-1], pages[2:] + pages[:2]):
+            connection.execute("TRUNCATE raw_ads, clean_ads, price_stats, ingested_files")
+            for path in order:
+                ingest_file(connection, path)
+            refresh(connection, parts, settings)
+            assert rows(connection, "SELECT price, title FROM clean_ads") == [
+                (ad.price, ad.title) for ad in expected.accepted
+            ]
 
 
 def test_unreadable_page_leaves_no_trace(connection: Any, tmp_path: Path) -> None:
