@@ -1,21 +1,216 @@
 # morocco-tech-price-tracker
 
-Cleans messy Moroccan marketplace listings for tech hardware and flags deals and
-overpriced ads. The focus is gaming laptops first, where RAM and storage drive
-many of the markups.
+Paste a used gaming laptop ad from Morocco and get a verdict (`good deal`, `fair`,
+`poor value` or `overpriced`) with every number behind it. When there is nothing
+solid to compare with, it says `not enough data`.
 
-A data engineering portfolio project, written in Python 3.12.
+Gaming laptops only. There is no scraper and no web page: you save search pages
+yourself and the tool reads the files.
 
-## Status
+> **Before you trust a verdict:** the two price lists in `data/reference/` are
+> invented samples. Replace them with real shop prices first. Reports print a
+> `CAUTION` line until you do.
 
-Early stage: nothing below is built yet.
+## Quick start
 
-## Roadmap (planned)
+The tool needs Python 3.12 and nothing else.
 
-1. Listing cleaner using only the Python standard library, with pytest tests
-2. PySpark for cleaning and for median/IQR price statistics (chosen for practice;
-   the data is small enough not to need it)
-3. PostgreSQL storage
-4. Docker
-5. Airflow orchestration
-6. Desktop PCs
+```bash
+git clone https://github.com/1tzsly/morocco-tech-price-tracker.git
+cd morocco-tech-price-tracker
+python -m src.cli check --market tests/fixtures --price 9500 --condition "Très bon" \
+  "MSI Katana 15 gamer, i7-12650H, RTX 4060 8 Go, 32 Go RAM, 1 To SSD"
+```
+
+```text
+VERDICT: GOOD DEAL
+  - Adjusted price 7,725 DH is below the cheapest quarter of comparable used ads (Q1 8,650 DH).
+  - No local new price on file for this model and GPU.
+
+Asking price        9,500 DH
+RAM adjustment      -1,250 DH
+Storage adjustment  -525 DH
+Adjusted price      7,725 DH  (as if 16 GB RAM + 512 GB SSD)
+
+Match level         model+gpu+cpu (model+gpu+cpu: 6, gpu+cpu: 6)
+Used median         8,862 DH
+IQR range           8,650 to 9,056 DH
+Compared ads        6 (2 shop, 4 private)
+New price           not on file for this model and GPU
+
+Specs read from the ad
+  brand             MSI
+  ...
+Unknown specs       gpu_wattage, screen_size, screen_resolution, screen_hz
+```
+
+That example compares against the synthetic test pages. For real use, save Avito
+search pages as HTML into `data/raw/` (git ignores them) and drop `--market`.
+
+| Command | What it does |
+| --- | --- |
+| `python -m src.cli check` | Judges one ad: as an argument, with `--file ad.txt`, or pasted on standard input |
+| `python -m src.cli pages data/raw` | Judges every ad in saved pages; add `--details` for full reports |
+| `python -m src.cli summary` | Counts kept ads, rejected ads by reason, and how often each spec was found |
+
+`check` and `pages` accept `--json`. If `check` finds no single clear price in the
+text, it asks for `--price` instead of picking one.
+
+## How it works
+
+```mermaid
+flowchart LR
+    pages["Saved search pages<br/>data/raw/*.html"] --> source["AdSource<br/>reads __NEXT_DATA__"]
+    paste["Pasted ad"] --> extract
+    source --> extract["Normalise text<br/>and extract specs"]
+    extract --> filters["Filter and<br/>remove reposts"]
+    labels["Hand-labelled ads"] --> eval["Evaluation<br/>src/eval"]
+    extract --> eval
+    filters --> compare["Comparison engine<br/>src/compare"]
+    prices["Shop prices<br/>data/reference/*.csv"] --> compare
+    compare --> verdict["CLI verdict"]
+    filters --> spark["PySpark<br/>src/spark"]
+    spark -. "same statistics,<br/>checked by a test" .- compare
+    source --> airflow["Airflow DAG"]
+    airflow --> postgres[("PostgreSQL<br/>raw_ads, clean_ads,<br/>price_stats")]
+```
+
+**Reading.** Only the id, title, description, price, city, date, condition and
+shop/private flag leave a page. Phone numbers, emails and links typed inside an ad are
+masked. If Avito changes its page layout, the reader stops and names the missing path.
+
+**Extracting.** Text in French, Arabic, Darija and English is normalised first. A value
+the ad does not state is `"unknown"`. If the title and description disagree, the value
+is also `"unknown"` and the conflict is reported. `data/reference/model_specs.csv` fills
+a gap only for model codes that exist in a single configuration.
+
+**Filtering.** Rejected ads are counted by reason: accessories, non-gaming laptops,
+wanted ads, missing or fake prices, monthly instalments, several laptops in one ad,
+bundles, things that are not laptops, and duplicates.
+
+**Comparing.**
+
+1. New and sealed laptops never enter the used market. Shop and private ads are compared
+   together and counted separately.
+2. Prices are adjusted to 16 GB RAM and a 512 GB SSD, by no more than the shop cost of
+   the difference.
+3. Matching starts with the same model, GPU and CPU in similar condition. With fewer than
+   5 such ads it widens to the same GPU and CPU. With fewer than 5 again, the used market
+   gives no verdict.
+4. Below the first quartile is a `good deal`, above the third is `overpriced`, and
+   anything between is `fair`.
+5. New prices can override that. Asking as much as a new one is `overpriced`. Asking less
+   than 20% below new is `poor value`. This check runs even without used ads to compare.
+
+An ad is never compared with itself or its own repost. The thresholds are in
+`config/settings.json`.
+
+## Your own data
+
+**Shop prices.** Replace the rows in these files, and use your own shop names (a name
+starting with `SAMPLE` triggers the caution line). Model, CPU and GPU must be spelled as
+the reports spell them.
+
+- `data/reference/new_laptop_prices.csv`: `model,cpu,gpu,ram_gb,storage_gb,price_dh,shop,date`
+- `data/reference/ram_ssd_prices.csv`: `component,capacity_gb,price_dh,shop,date`
+
+**Labelled ads.** Create an empty label file from your saved pages, fill it in by hand,
+then score the extractors:
+
+```bash
+python -m src.eval.evaluate --template 200 --pages data/raw > data/labeled/my_ads.json
+```
+
+```bash
+python -m src.eval.evaluate data/labeled/my_ads.json --errors
+```
+
+Write `"unknown"` when the ad does not state a value, and leave `null` for anything you
+did not check. For each field the script prints:
+
+- **accuracy**: right answers over all labelled ads, including a correct `"unknown"`
+- **precision**: of the values it extracted, how many are right
+- **recall**: of the values the ads state, how many it found
+- **guessed**: values it gave although the ad says nothing
+
+CSV files work too, with one column per field. Git ignores everything in `data/labeled/`
+except the sample.
+
+## PySpark
+
+```bash
+pip install -r requirements-full.txt
+```
+
+```bash
+python -m src.spark data/raw
+```
+
+Spark needs Java 17 or 21. Removing duplicates and computing quartiles are written in
+Spark; the text rules are the Python functions, run as a UDF, so there is one set of rules
+to maintain. `tests/test_spark.py` checks that both versions agree exactly.
+
+## PostgreSQL and Airflow
+
+```bash
+cp .env.example .env
+```
+
+Change the password in `.env`, then:
+
+```bash
+docker compose up -d
+```
+
+Airflow runs at <http://localhost:8080>. The user is `admin`, and the password is
+generated on first start:
+
+```bash
+docker compose exec airflow cat /opt/airflow/simple_auth_manager_passwords.json.generated
+```
+
+The `process_saved_pages` DAG runs every hour, or when you trigger it. It loads the pages
+in `data/raw/` that it has not seen before, then rebuilds `clean_ads` and `price_stats`. A
+page it cannot read does not block the others, but the run is marked as failed.
+
+```bash
+docker compose exec postgres psql -U tracker -c "SELECT * FROM price_stats ORDER BY ad_count DESC LIMIT 10"
+```
+
+This setup is for one computer: both ports listen on localhost only, and Airflow runs in
+its single-container `standalone` mode.
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+```bash
+pytest
+```
+
+Tests for Spark, Airflow and PostgreSQL are skipped when those are missing. The database
+tests need `TEST_DATABASE_URL` and drop the project's tables there, so give them an empty
+database. GitHub Actions runs all of them on every push.
+
+## Limits
+
+- **Asking prices, not sale prices.** Ads show what sellers hope for, all collected around
+  one date. Real sale prices are usually lower and the market moves.
+- **New prices include shop markup.** They are local shop prices, not manufacturer prices.
+- **Data collection.** Pages are saved by hand from a browser. Whether Avito's terms allow
+  this use has not been confirmed. Check them before collecting more or publishing results.
+- **Small samples.** 14 saved pages (463 ads) gave 205 used gaming laptops. Only one GPU
+  and CPU pair among them reached 5 ads, so expect `not enough data` often until you have
+  saved many more pages.
+- **Extraction accuracy on real ads is not measured yet.** The sample labels are invented
+  ads used while writing the rules, so their high score proves little. Label your own.
+- **PySpark is here for Big Data practice.** A few hundred ads do not need it, and plain
+  Python is faster at this size.
+
+## Privacy
+
+Saved pages contain sellers' names and phone numbers. `.gitignore` blocks every HTML file
+except the synthetic test pages, everything in `data/raw/`, local labels, and database
+dumps. CI fails if a saved page is ever committed.
