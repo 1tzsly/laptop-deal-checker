@@ -73,6 +73,23 @@ def _intel_generation(cpu: str) -> int | None:
     return None
 
 
+def cpu_family(cpu: str) -> str | None:
+    """Family and generation, such as "Intel Core i7 gen 12" or "AMD Ryzen 7 7000 series".
+
+    ``None`` when the generation is not known, as in a bare "Intel Core i7".
+    """
+    if m := re.match(r"Intel Core i\d", cpu):
+        generation = _intel_generation(cpu)
+        return None if generation is None else f"{m[0]} gen {generation}"
+    if m := re.match(r"(Intel Core (?:Ultra )?\d) (\d)\d\d", cpu):
+        return f"{m[1]} series {m[2]}"
+    if m := re.match(r"(AMD Ryzen AI \d) (?:HX )?(\d)\d\d", cpu):
+        return f"{m[1]} {m[2]}00 series"
+    if m := re.match(r"(AMD Ryzen \d) (\d)(\d{2,3})", cpu):
+        return f"{m[1]} {m[2]}{'0' * len(m[3])} series"
+    return None
+
+
 def cpu_refines(vague: str, precise: str) -> bool:
     if is_exact_cpu(vague):
         # "i7-9750" is a sloppy way to write "i7-9750H".

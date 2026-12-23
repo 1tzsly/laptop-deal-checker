@@ -53,10 +53,10 @@ ALTER TABLE clean_ads ADD COLUMN IF NOT EXISTS likely_cpus TEXT[] NOT NULL DEFAU
 
 CREATE TABLE IF NOT EXISTS price_stats (
     match_level    TEXT NOT NULL,
-    model          TEXT NOT NULL,  -- '' at the gpu+cpu level
+    model          TEXT NOT NULL,  -- '' at the two gpu+cpu levels
     gpu            TEXT NOT NULL,
-    cpu            TEXT NOT NULL,
-    condition_band TEXT NOT NULL,  -- '' at the gpu+cpu level
+    cpu            TEXT NOT NULL,  -- CPU family and generation at the 'gpu+cpu family' level
+    condition_band TEXT NOT NULL,  -- '' at the two gpu+cpu levels
     ad_count       INTEGER NOT NULL,
     q1             DOUBLE PRECISION NOT NULL,
     median         DOUBLE PRECISION NOT NULL,

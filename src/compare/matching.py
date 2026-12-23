@@ -9,13 +9,14 @@ from enum import StrEnum
 from src.compare.adjust import adjustment
 from src.compare.reference import PartsPriceTable
 from src.config import Settings
-from src.extract.cpu import is_exact_cpu
+from src.extract.cpu import cpu_family, is_exact_cpu
 from src.models import UNKNOWN, CleanAd, LaptopSpecs, condition_band
 
 
 class MatchLevel(StrEnum):
     EXACT = "model+gpu+cpu"
     GPU_CPU = "gpu+cpu"
+    FAMILY = "gpu+cpu family"  # rough: same CPU family and generation only
     NONE = "none"
 
 
@@ -53,6 +54,14 @@ def gpu_cpu_key(specs: LaptopSpecs) -> GpuCpuKey | None:
     return (specs.gpu, specs.cpu)
 
 
+def family_key(specs: LaptopSpecs) -> GpuCpuKey | None:
+    """Needs the CPU generation: a full part number or "i7 12th gen"."""
+    family = cpu_family(specs.cpu)
+    if specs.gpu == UNKNOWN or family is None:
+        return None
+    return (specs.gpu, family)
+
+
 def used_market(
     ads: Iterable[CleanAd], parts: PartsPriceTable, settings: Settings
 ) -> list[UsedAd]:
@@ -67,13 +76,20 @@ def used_market(
 
 
 def find_match(specs: LaptopSpecs, market: Iterable[UsedAd], settings: Settings) -> Match:
+    """The narrowest level with enough ads, from the same model to the same CPU family."""
     market = list(market)
-    exact, pair = exact_key(specs), gpu_cpu_key(specs)
-    same_model = tuple(u for u in market if exact and exact_key(u.ad.specs) == exact)
-    same_chips = tuple(u for u in market if pair and gpu_cpu_key(u.ad.specs) == pair)
-    counts = ((MatchLevel.EXACT, len(same_model)), (MatchLevel.GPU_CPU, len(same_chips)))
-    if len(same_model) >= settings.min_comparables:
-        return Match(MatchLevel.EXACT, same_model, counts)
-    if len(same_chips) >= settings.min_comparables:
-        return Match(MatchLevel.GPU_CPU, same_chips, counts)
+    levels = (
+        (MatchLevel.EXACT, exact_key),
+        (MatchLevel.GPU_CPU, gpu_cpu_key),
+        (MatchLevel.FAMILY, family_key),
+    )
+    found = []
+    for level, key_of in levels:
+        key = key_of(specs)
+        ads = tuple(u for u in market if key and key_of(u.ad.specs) == key)
+        found.append((level, ads))
+    counts = tuple((level, len(ads)) for level, ads in found)
+    for level, ads in found:
+        if len(ads) >= settings.min_comparables:
+            return Match(level, ads, counts)
     return Match(MatchLevel.NONE, (), counts)

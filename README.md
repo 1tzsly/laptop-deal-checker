@@ -11,9 +11,9 @@ yourself and the tool reads the files.
 >
 > - **The shop prices are invented samples.** Replace both price lists in `data/reference/`
 >   with real ones. Reports print a `CAUTION` line until you do.
-> - **Most ads get `not enough data`.** That was the result for 250 of the 291 gaming laptops
->   on the saved pages. None had enough similar used ads for a used-price verdict; the other 41
->   verdicts rest only on the invented shop prices.
+> - **Most ads get `not enough data`.** That was the result for 238 of the 291 gaming laptops
+>   on the saved pages. Only 12 got a used-price verdict, all of them `rough` (matched by CPU
+>   family, not by the same CPU). The other 41 verdicts rest only on the invented shop prices.
 > - **Accuracy was not measured on unseen ads.** How often the tool misreads a new ad is unknown.
 > - **The data is from 23 December 2026.** Prices change after that day.
 
@@ -38,7 +38,7 @@ RAM adjustment      -1,250 DH
 Storage adjustment  -525 DH
 Adjusted price      7,725 DH  (as if 16 GB RAM + 512 GB SSD)
 
-Match level         model+gpu+cpu (model+gpu+cpu: 6, gpu+cpu: 6)
+Match level         model+gpu+cpu (model+gpu+cpu: 6, gpu+cpu: 6, gpu+cpu family: 6)
 Used median         8,862 DH
 IQR range           8,650 to 9,056 DH
 Compared ads        6 (2 shop, 4 private)
@@ -113,8 +113,10 @@ bundles, things that are not laptops, and duplicates.
 2. Prices are adjusted to 16 GB RAM and a 512 GB SSD, by no more than the shop cost of
    the difference.
 3. Matching starts with the same model, GPU and CPU in similar condition. With fewer than
-   5 such ads it widens to the same GPU and CPU. With fewer than 5 again, the used market
-   gives no verdict.
+   5 such ads it widens to the same GPU and CPU. With fewer than 5 again it widens to the
+   same GPU and CPU family and generation (for example any 12th-generation i7, or any
+   Ryzen 7 7000 series). A verdict from that third level is marked `rough`. With fewer than
+   5 even there, the used market gives no verdict.
 4. Below the first quartile is a `good deal`, above the third is `overpriced`, and
    anything between is `fair`.
 5. New prices can override that. Asking as much as a new one is `overpriced`. Asking less
@@ -227,8 +229,11 @@ database. GitHub Actions runs all of them on every push.
   this use has not been confirmed. Check them before collecting more or publishing results.
 - **Too few ads.** The 14 pages hold 465 listings, of which 205 are used gaming laptops. Only
   one GPU and CPU pair among them reaches 5 ads, and an ad is never compared with itself, so
-  none of them gets a used-price verdict. Expect `not enough data` for most ads until you have
-  saved many more pages.
+  none of them gets a used-price verdict from the same CPU. The CPU family level gives 12 of
+  them a rough one. Expect `not enough data` for most ads until you have saved many more pages.
+- **Rough verdicts are loose.** One family and generation covers CPUs of quite different
+  speed (an i7-1255U and an i7-12700H, for instance), and AMD's series number does not
+  always mean one architecture. Read them as a hint.
 - **Accuracy was not measured on unseen ads.** 50 real ads were labelled by hand, but they
   were also used to find and fix mistakes, so their score is not an accuracy figure. The 24
   sample labels in the repository are invented ads. For a real figure, label ads from newly

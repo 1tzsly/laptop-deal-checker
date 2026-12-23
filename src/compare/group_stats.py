@@ -6,14 +6,17 @@ from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from src.compare.matching import MatchLevel, UsedAd, exact_key, gpu_cpu_key
+from src.compare.matching import MatchLevel, UsedAd, exact_key, family_key, gpu_cpu_key
 from src.compare.stats import PriceStats, price_stats
 from src.models import SellerType
 
 
 @dataclass(frozen=True, slots=True)
 class GroupStats:
-    """One group. ``model`` and ``condition_band`` are empty at the gpu+cpu level."""
+    """One group. ``model`` and ``condition_band`` are empty at the two gpu+cpu levels.
+
+    At the family level ``cpu`` holds the family, such as "Intel Core i7 gen 12".
+    """
 
     match_level: str
     model: str
@@ -32,6 +35,8 @@ def group_stats(market: Iterable[UsedAd]) -> list[GroupStats]:
             groups[(str(MatchLevel.EXACT), *exact)].append(used)
         if pair := gpu_cpu_key(used.ad.specs):
             groups[(str(MatchLevel.GPU_CPU), "", *pair, "")].append(used)
+        if family := family_key(used.ad.specs):
+            groups[(str(MatchLevel.FAMILY), "", *family, "")].append(used)
     return [
         GroupStats(
             *key,

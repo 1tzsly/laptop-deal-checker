@@ -12,6 +12,7 @@ from src.compare.reference import NewPrice, NewPriceTable, PartsPriceTable, Refe
 from src.compare.stats import percentile, price_stats
 from src.compare.verdict import Report, Verdict, judge
 from src.config import NEW_PRICES_CSV, RAM_SSD_CSV, Settings, load_settings
+from src.extract.cpu import cpu_family
 from src.models import CleanAd, LaptopSpecs, SellerType
 
 KATANA = LaptopSpecs(
@@ -128,7 +129,10 @@ def test_widens_to_gpu_and_cpu_then_gives_up(
     specs = replace(KATANA, model="HP Victus 15", cpu="Intel Core i5-11400H", gpu="RTX 3050")
     wide = judge(clean(6000, specs), market, parts, NO_NEW_PRICES, settings)
     assert wide.match.level == MatchLevel.GPU_CPU
-    assert dict(wide.match.counts) == {MatchLevel.EXACT: 0, MatchLevel.GPU_CPU: 5}
+    assert dict(wide.match.counts) == {
+        MatchLevel.EXACT: 0, MatchLevel.GPU_CPU: 5, MatchLevel.FAMILY: 5,
+    }  # fmt: skip
+    assert not wide.rough
     assert wide.stats is not None
 
     lonely = judge(clean(6000, replace(specs, gpu="RTX 4090")), market, parts, NO_NEW_PRICES, settings)
@@ -152,6 +156,69 @@ def test_worn_laptops_do_not_set_the_exact_price_of_sound_ones(
     report = judge(clean(8000, worn), market, parts, NO_NEW_PRICES, settings)
     assert report.match.level == MatchLevel.GPU_CPU
     assert any("condition" in warning for warning in report.warnings)
+
+
+def family_market(parts: PartsPriceTable, settings: Settings, cpus: list[str]) -> list[UsedAd]:
+    ads = [
+        clean(8000 + 500 * n, replace(KATANA, model="unknown", cpu=cpu), str(n))
+        for n, cpu in enumerate(cpus)
+    ]
+    return used_market(ads, parts, settings)
+
+
+SAME_FAMILY = [
+    "Intel Core i7-12700H", "Intel Core i7-12700H", "Intel Core i7-12800H",
+    "Intel Core i7-1255U", "Intel Core i7 gen 12",
+]  # fmt: skip
+
+
+def test_falls_back_to_the_cpu_family_and_calls_it_rough(
+    parts: PartsPriceTable, settings: Settings
+) -> None:
+    market = family_market(parts, settings, SAME_FAMILY)
+    report = judge(clean(8000), market, parts, NO_NEW_PRICES, settings)
+    assert report.match.level == MatchLevel.FAMILY
+    assert report.match.counts[-1] == (MatchLevel.FAMILY, 5)
+    assert (report.verdict, report.rough) == (Verdict.GOOD_DEAL, True)
+    assert any(w.startswith("Rough verdict") for w in report.warnings)
+
+
+def test_four_family_ads_are_still_not_enough(parts: PartsPriceTable, settings: Settings) -> None:
+    others = ["Intel Core i7-11800H", "Intel Core i5-12500H", "Intel Core i7", "AMD Ryzen 7 7735HS"]
+    market = family_market(parts, settings, SAME_FAMILY[:4] + others)
+    report = judge(clean(8000), market, parts, NO_NEW_PRICES, settings)
+    assert (report.match.level, report.verdict, report.rough) == (
+        MatchLevel.NONE, Verdict.NOT_ENOUGH_DATA, False,
+    )  # fmt: skip
+
+
+@pytest.mark.parametrize(("price", "new"), [(9000, 9000), (9000, 10000)])
+def test_a_verdict_set_by_the_new_price_is_not_rough(
+    price: int, new: int, parts: PartsPriceTable, settings: Settings
+) -> None:
+    market = family_market(parts, settings, SAME_FAMILY)
+    assert not judge(clean(price), market, parts, new_at(new), settings).rough
+
+
+@pytest.mark.parametrize(
+    ("cpu", "family"),
+    [
+        ("Intel Core i7-12650H", "Intel Core i7 gen 12"),
+        ("Intel Core i7-9750H", "Intel Core i7 gen 9"),
+        ("Intel Core i5-1135G7", "Intel Core i5 gen 11"),
+        ("Intel Core i7 gen 13", "Intel Core i7 gen 13"),
+        ("Intel Core i7", None),
+        ("Intel Core Ultra 7 155H", "Intel Core Ultra 7 series 1"),
+        ("Intel Core 7 240H", "Intel Core 7 series 2"),
+        ("AMD Ryzen 7 7735HS", "AMD Ryzen 7 7000 series"),
+        ("AMD Ryzen 7 260", "AMD Ryzen 7 200 series"),
+        ("AMD Ryzen AI 9 HX 375", "AMD Ryzen AI 9 300 series"),
+        ("AMD Ryzen 7", None),
+        ("unknown", None),
+    ],
+)
+def test_cpu_family(cpu: str, family: str | None) -> None:
+    assert cpu_family(cpu) == family
 
 
 # --- verdicts (market: 8000 8500 9000 9500 10000, so Q1 = 8500 and Q3 = 9500)

@@ -50,5 +50,6 @@ CLEANED_SCHEMA = StructType(
         StructField("sort_date", _TEXT),
         StructField("adjusted_price", _INT),
         StructField("exact_cpu", IntegerType()),
+        StructField("cpu_family", _TEXT),
     ]
 )

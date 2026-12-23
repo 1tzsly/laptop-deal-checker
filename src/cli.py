@@ -68,7 +68,7 @@ def _clean(path: Path, settings: Settings) -> CleanResult:
 def render(report: Report, context: Context) -> str:
     ad, specs, change = report.ad, report.ad.specs, report.adjustment
     lines = [
-        f"VERDICT: {report.verdict.upper()}",
+        f"VERDICT: {report.verdict.upper()}{' (rough)' if report.rough else ''}",
         *(f"  - {reason}" for reason in report.reasons),
         *(f"  ! {warning}" for warning in report.warnings),
         "",
@@ -124,6 +124,7 @@ def to_json(report: Report) -> dict[str, Any]:
         "id": ad.id,
         "title": ad.title,
         "verdict": str(report.verdict),
+        "rough": report.rough,
         "reasons": list(report.reasons),
         "warnings": list(report.warnings),
         "asking_price_dh": ad.price,
@@ -196,13 +197,14 @@ def run_pages(args: argparse.Namespace) -> int:
         for report in reports:
             print(f"=== {report.ad.title}\n{render(report, context)}\n")
     else:
-        print(f"{'VERDICT':<16} {'ASKING':>7} {'ADJUSTED':>8} {'MEDIAN':>7} {'ADS':>3} {'NEW':>7}  {'MATCH':<14} TITLE")
+        print(f"{'VERDICT':<18} {'ASKING':>7} {'ADJUSTED':>8} {'MEDIAN':>7} {'ADS':>3} {'NEW':>7}  {'MATCH':<14} TITLE")
         for r in sorted(reports, key=lambda r: (r.verdict, r.ad.price)):
             used_median = f"{r.stats.median:.0f}" if r.stats else "-"
             new = f"{r.new_price.median_dh:.0f}" if r.new_price else "-"
             ads = r.stats.count if r.stats else max(count for _, count in r.match.counts)
+            verdict = f"{r.verdict} (rough)" if r.rough else str(r.verdict)
             print(
-                f"{r.verdict:<16} {r.ad.price:>7} {r.adjusted_price:>8} {used_median:>7} {ads:>3} {new:>7}  "
+                f"{verdict:<18} {r.ad.price:>7} {r.adjusted_price:>8} {used_median:>7} {ads:>3} {new:>7}  "
                 f"{r.match.level:<14} {r.ad.title[:60]}"
             )
         print()

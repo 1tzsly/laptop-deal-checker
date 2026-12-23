@@ -90,8 +90,19 @@ def test_wider_match_level_is_reported(references: list[str], capsys: pytest.Cap
     assert main(["check", *references, "--price", "6300", ad]) == 0
     out = capsys.readouterr().out
     assert "VERDICT: FAIR" in out
-    assert "Match level         gpu+cpu (model+gpu+cpu: 0, gpu+cpu: 5)" in out
+    assert "Match level         gpu+cpu (model+gpu+cpu: 0, gpu+cpu: 5, gpu+cpu family: 5)" in out
     assert "New price           not on file" in out
+
+
+def test_rough_verdict_is_marked(references: list[str], capsys: pytest.CaptureFixture[str]) -> None:
+    ad = "PC portable gamer Lenovo LOQ 15 i5-11500H RTX 3050 16 Go RAM 512 Go SSD"
+    assert main(["check", *references, "--price", "6300", ad]) == 0
+    out = capsys.readouterr().out
+    assert "VERDICT: FAIR (rough)" in out
+    assert "Match level         gpu+cpu family" in out
+    assert "Rough verdict" in out
+    assert main(["check", *references, "--price", "6300", "--json", ad]) == 0
+    assert json.loads(capsys.readouterr().out)["rough"] is True
 
 
 def test_likely_cpu_is_shown_apart_from_the_stated_one(

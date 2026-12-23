@@ -21,7 +21,7 @@ from src.compare.adjust import adjustment
 from src.compare.matching import MatchLevel
 from src.compare.reference import PartsPriceTable
 from src.config import Settings
-from src.extract.cpu import is_exact_cpu
+from src.extract.cpu import cpu_family, is_exact_cpu
 from src.models import UNKNOWN, Condition, RawAd, RejectionReason, SellerType
 from src.spark.schema import CLEANED_SCHEMA, RAW_SCHEMA
 
@@ -48,6 +48,7 @@ def clean_frames(
             "sort_date": sort_date(outcome.date),
             "adjusted_price": outcome.price + change.total_dh,
             "exact_cpu": int(is_exact_cpu(outcome.specs.cpu)),
+            "cpu_family": cpu_family(outcome.specs.cpu),
         }
 
     clean_udf = F.udf(clean_row, CLEANED_SCHEMA)
@@ -78,16 +79,17 @@ def _keep_latest(frame: DataFrame, key: str) -> tuple[DataFrame, DataFrame]:
 
 
 def price_stats_frame(accepted: DataFrame) -> DataFrame:
-    """Quartiles of adjusted used prices for every group, at both match levels."""
-    used = accepted.where(
-        (F.col("condition") != str(Condition.NEW))
-        & (F.col("gpu") != UNKNOWN)
-        & (F.col("exact_cpu") == 1)
+    """Quartiles of adjusted used prices for every group, at all three match levels."""
+    with_gpu = accepted.where(
+        (F.col("condition") != str(Condition.NEW)) & (F.col("gpu") != UNKNOWN)
     )
+    used = with_gpu.where(F.col("exact_cpu") == 1)
     with_model = used.where(F.col("model") != UNKNOWN)
     exact = _stats(with_model, ["model", "gpu", "cpu", "condition_band"], MatchLevel.EXACT)
     pairs = _stats(used, ["gpu", "cpu"], MatchLevel.GPU_CPU)
-    return exact.unionByName(pairs)
+    by_family = with_gpu.where(F.col("cpu_family").isNotNull()).withColumn("cpu", F.col("cpu_family"))
+    families = _stats(by_family, ["gpu", "cpu"], MatchLevel.FAMILY)
+    return exact.unionByName(pairs).unionByName(families)
 
 
 def _stats(frame: DataFrame, keys: list[str], level: MatchLevel) -> DataFrame:

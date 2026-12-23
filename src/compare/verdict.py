@@ -32,6 +32,7 @@ class Report:
     match: Match
     stats: PriceStats | None
     new_price: NewPriceMatch | None
+    rough: bool = False  # the verdict rests on ads matched by CPU family only
 
     @property
     def adjusted_price(self) -> int:
@@ -80,6 +81,16 @@ def judge(
     else:
         verdict = _apply_new_price(ad, verdict, new_price, settings, reasons, warnings)
 
+    # A verdict set by the new price does not depend on how loose the match was.
+    set_by_new_price = ad.is_new or verdict == Verdict.POOR_VALUE or (
+        new_price is not None and ad.price >= new_price.median_dh
+    )
+    rough = match.level == MatchLevel.FAMILY and not set_by_new_price
+    if rough:
+        warnings.append(
+            "Rough verdict: compared with the same GPU and CPU family and generation, "
+            "not the same CPU."
+        )
     if match.level != MatchLevel.NONE:
         if unadjusted := sum(not used.fully_adjusted for used in match.ads):
             warnings.append(
@@ -88,7 +99,9 @@ def judge(
             )
     if ad.specs.condition in (Condition.FAIR, Condition.DAMAGED):
         warnings.append(f"Declared condition is '{ad.specs.condition}': a low price may just reflect that.")
-    return Report(ad, verdict, tuple(reasons), tuple(warnings), change, match, stats, new_price)
+    return Report(
+        ad, verdict, tuple(reasons), tuple(warnings), change, match, stats, new_price, rough
+    )
 
 
 def _quartile_reason(verdict: Verdict, price: float, stats: PriceStats) -> str:
