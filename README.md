@@ -7,9 +7,15 @@ solid to compare with, it says `not enough data`.
 Gaming laptops only. There is no scraper and no web page: you save search pages
 yourself and the tool reads the files.
 
-> **Before you trust a verdict:** the two price lists in `data/reference/` are
-> invented samples. Replace them with real shop prices first. Reports print a
-> `CAUTION` line until you do.
+> **Read this before you trust a verdict**
+>
+> - **The shop prices are invented samples.** Replace both price lists in `data/reference/`
+>   with real ones. Reports print a `CAUTION` line until you do.
+> - **Most ads get `not enough data`.** That was the result for 250 of the 291 gaming laptops
+>   on the saved pages. None had enough similar used ads for a used-price verdict; the other 41
+>   verdicts rest only on the invented shop prices.
+> - **Accuracy was not measured on unseen ads.** How often the tool misreads a new ad is unknown.
+> - **The data is from 23 December 2026.** Prices change after that day.
 
 ## Quick start
 
@@ -211,16 +217,22 @@ database. GitHub Actions runs all of them on every push.
 
 ## Limits
 
-- **Asking prices, not sale prices.** Ads show what sellers hope for, all collected around
-  one date. Real sale prices are usually lower and the market moves.
-- **New prices include shop markup.** They are local shop prices, not manufacturer prices.
+- **One date.** All 14 pages were saved on 23 December 2026. They show the ads online that
+  day, some of them posted much earlier.
+- **Asking prices, not sale prices.** Ads show what sellers hope for. Real sale prices are
+  usually lower.
+- **Shop prices are invented samples.** Any verdict that uses them is only a demonstration.
+  Real local shop prices would include shop markup, so they are not manufacturer prices.
 - **Data collection.** Pages are saved by hand from a browser. Whether Avito's terms allow
   this use has not been confirmed. Check them before collecting more or publishing results.
-- **Small samples.** 14 saved pages (463 ads) gave 205 used gaming laptops. Only one GPU
-  and CPU pair among them reached 5 ads, so expect `not enough data` often until you have
+- **Too few ads.** The 14 pages hold 465 listings, of which 205 are used gaming laptops. Only
+  one GPU and CPU pair among them reaches 5 ads, and an ad is never compared with itself, so
+  none of them gets a used-price verdict. Expect `not enough data` for most ads until you have
   saved many more pages.
-- **Extraction accuracy on real ads is not measured yet.** The sample labels are invented
-  ads used while writing the rules, so their high score proves little. Label your own.
+- **Accuracy was not measured on unseen ads.** 50 real ads were labelled by hand, but they
+  were also used to find and fix mistakes, so their score is not an accuracy figure. The 24
+  sample labels in the repository are invented ads. For a real figure, label ads from newly
+  saved pages.
 - **PySpark is here for Big Data practice.** A few hundred ads do not need it, and plain
   Python is faster at this size.
 

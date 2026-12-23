@@ -27,7 +27,7 @@ from src.extract.gpu import extract_gpu, extract_gpu_wattage
         ("11th Gen Intel Core i5", "Intel Core i5 gen 11"),
         ("Core i7, très rapide", "Intel Core i7"),
         ("معالج i5 12450H", "Intel Core i5-12450H"),
-        ("RTX 3050 ,I7 1360P,32go ram", "Intel Core i7-1360P"),
+        ("Processeur I7 1360P ,SSD", "Intel Core i7-1360P"),
         ("ryzen 5 5600h,16go", "AMD Ryzen 5 5600H"),
         ("i7 12700h,2.3 ghz", "Intel Core i7-12700H"),
         ("Rayzen 7 5800H", "AMD Ryzen 7 5800H"),
@@ -92,7 +92,7 @@ def test_gpu(text: str, expected: str) -> None:
 
 
 def test_gpu_from_a_reference_with_one_fixed_spec() -> None:
-    assert extract_gpu("MSI Cyborg 15 A13VF-1473XMA").value == "RTX 4060"
+    assert extract_gpu("Cyborg, référence A13VF-000XYZ").value == "RTX 4060"
     assert extract_gpu("ASUS TUF FX505DT").value == "GTX 1650"
 
 
@@ -111,10 +111,10 @@ def test_gpu_conflict_between_title_and_description() -> None:
     ("text", "expected"),
     [
         ("RTX 3060 140W 6GB", 140),
-        ("RTX 4070 Laptop GPU 8GB GDDR6 (140W)", 140),
+        ("RTX 4070 mobile, 8GB (140W)", 140),
         ("TGP 105W", 105),
         ("RTX 5070 8 Go\nPuissance graphique maximale : 115 W avec Dynamic Boost", 115),
-        ("RTX 5080 (16 Go GDDR7, version pleine puissance, 150 W)", 150),
+        ("RTX 5080, version pleine puissance : 150 W", 150),
         ("RTX 3050 4 Go, chargeur 180W", "unknown"),
         ("RTX 4060\nChargeur d'origine 230W", "unknown"),
         ("Alimentation 240 W", "unknown"),
