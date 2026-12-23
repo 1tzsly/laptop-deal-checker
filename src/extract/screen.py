@@ -15,6 +15,10 @@ _SIZE = re.compile(
 _SIZE_AFTER_LABEL = re.compile(
     r"(?:ecran|screen|dalle|display)[ :\-]*(1[3-8])[.,](\d)(?!\d)"
 )
+# "Écran : 16 QHD": a whole number counts only between the label and the resolution.
+_SIZE_BEFORE_RESOLUTION = re.compile(
+    r"(?:ecran|screen|dalle|display)[ :\-]*(1[3-8]) ?(?=w?qhd|w?uxga|wqxga|fhd|full ?hd|\(?\d{4} ?[x*] ?\d{4})"
+)
 # "RTX 3060, 15.6 144hz": these diagonals are unambiguous even without a unit.
 _BARE_DIAGONAL = re.compile(r"(?<![\d.,])(13|15|16|17)[.,]((?<=13.)3|(?<=15.)6|(?<=16.)1|(?<=17.)3) ?(?=\d{2,3} ?hz|fhd|full ?hd|w?qhd|ips|oled)")
 _WXH = re.compile(r"(?<!\d)(\d{4}) ?[x*] ?(\d{4})(?!\d)")
@@ -43,7 +47,8 @@ _NOT_THE_SCREEN = re.compile(
 _VIDEO_OUTPUT = re.compile(
     r"(?:hdmi|display ?port)[^\n]{0,40}?\d{2,3} ?hz|\b[48]k ?(?:a|@)? ?\d{2,3} ?hz"
 )
-_HZ = re.compile(r"(?<!\d)(?<!\d[.,])(\d{2,3}) ?(?:hz|hertz)\b")
+# One stray letter ("144f Hz") is a typo, but k, m, g and t are units.
+_HZ = re.compile(r"(?<!\d)(?<!\d[.,])(\d{2,3})(?:[a-fh-jlnp-su-vx-z])? ?(?:hz|hertz)\b")
 # "144 Hz, much smoother than 60 Hz"
 _COMPARED_RATE = re.compile(r"\b(?:than|superieure?s? aux?|que les?)\b[^\d\n]{0,20}\d{2,3} ?hz")
 
@@ -52,7 +57,7 @@ def _sizes_in(text: str) -> list[float]:
     folded = fold(text)
     return [
         float(f"{m[1]}.{m[2] or 0}") for p in (_SIZE, _SIZE_AFTER_LABEL, _BARE_DIAGONAL) for m in p.finditer(folded)
-    ]
+    ] + [float(m[1]) for m in _SIZE_BEFORE_RESOLUTION.finditer(folded)]
 
 
 def extract_screen_size(title: str = "", description: str = "") -> Extraction[float]:

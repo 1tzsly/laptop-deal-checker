@@ -43,7 +43,15 @@ from src.extract.screen import extract_screen_hz, extract_screen_resolution, ext
         ("IdeaPad L340-17IRH", "Lenovo", "Lenovo IdeaPad L340"),
         ("Lenovo IdeaPad 5 Pro 14", "Lenovo", "Lenovo IdeaPad 5 Pro 14"),
         ("MSI Alpha 15", "MSI", "MSI Alpha 15"),
-        ("MSI Prestige 16 AI Studio", "MSI", "MSI Prestige 16 Studio"),
+        ("MSI Prestige 16 AI Studio", "MSI", "MSI Prestige 16 AI Studio"),
+        ("MSI Vector 16 HX AI", "MSI", "MSI Vector 16 HX AI"),
+        ("MSI Vector 16 2025HX", "MSI", "MSI Vector 16 HX"),
+        ("MSI Pulse 16 AI 9 HX 370", "MSI", "MSI Pulse 16"),  # the AI belongs to the CPU
+        ("MSI GP68HX", "MSI", "MSI Vector GP68 HX"),
+        ("MSI GE76", "MSI", "MSI Raider GE76"),
+        ("Acer Helios Neo 16 AI", "Acer", "Acer Predator Helios Neo 16 AI"),
+        ("Medion Erazer Major 16 X1", "Medion", "Medion Erazer Major 16 X1"),
+        ("Medion Erazer Major 16", "Medion", "Medion Erazer Major 16"),
         ("HP Omen X2S", "HP", "HP Omen X 2S"),
         ("Mechrevo Yaoshi 16 Pro", "Mechrevo", "Mechrevo Yaoshi 16 Pro"),
         ("Asus ROG Strix", "ASUS", "unknown"),  # a family, not a model
@@ -54,6 +62,12 @@ from src.extract.screen import extract_screen_hz, extract_screen_resolution, ext
 def test_brand_and_model(text: str, brand: str, model: str) -> None:
     assert extract_brand(text).value == brand
     assert extract_model(text).value == model
+
+
+@pytest.mark.parametrize("short", ["MSI Vector 16", "MSI Vector 16 HX"])
+def test_a_shorter_model_name_does_not_contradict_the_full_one(short: str) -> None:
+    assert extract_model(short, "Modèle : MSI Vector 16 HX AI").value == "MSI Vector 16 HX AI"
+    assert extract_model("MSI Stealth 16 Studio", "Stealth 16 AI Studio").value == "MSI Stealth 16 AI Studio"
 
 
 def test_strix_g15_is_not_a_dell_g15() -> None:
@@ -129,9 +143,58 @@ def test_rounded_screen_size_does_not_conflict() -> None:
         ("Neuf", "utilisé 2 mois", "like_new"),
         ("Très bon", "Batterie neuve", "very_good"),
         ("Très bon", "Acheté neuf à 15000 DH", "very_good"),
-        ("Très bon", "la batterie ne fonctionne plus", "very_good"),
+        ("Très bon", "la batterie ne fonctionne plus", "damaged"),
         ("Endommagé", "en très bon état", "unknown"),
     ],
 )
 def test_condition(declared: str, text: str, expected: str) -> None:
     assert extract_condition(declared, "PC portable gamer", text).value == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Batterie HS", "damaged"),
+        ("batterie : à remplacer", "damaged"),
+        ("the battery is dead", "damaged"),
+        ("batterie ne tient plus la charge", "damaged"),
+        ("vendu sans batterie", "damaged"),
+        ("batterie mayta", "damaged"),
+        ("البطارية ميتة", "damaged"),
+        ("batterie santé 71%", "good"),
+        ("Battery health: 79.5 %", "good"),
+        ("72% de batterie", "good"),
+        ("batterie fatiguée", "good"),
+        ("la batterie ne tient pas longtemps", "good"),
+        ("petit souci de batterie", "good"),
+        ("batterie 80%", "very_good"),
+        ("Batterie 85-90%", "very_good"),
+        ("batterie morte remplacée par une neuve", "very_good"),
+        ("batterie facile à changer", "very_good"),
+        ("aucun problème de batterie", "very_good"),
+        ("fonctionne aussi sans batterie", "very_good"),
+        ("batterie : charge rapide 50% en 30 min", "very_good"),
+        ("batterie limitée à 60% par le logiciel", "very_good"),
+        ("batterie ne charge pas plus de 80%, réglage du constructeur", "very_good"),
+        ("batterie 6 cellules 70 Wh", "very_good"),
+        ("écran 72% NTSC, batterie correcte", "very_good"),
+    ],
+)
+def test_battery_changes_the_condition(text: str, expected: str) -> None:
+    assert extract_condition("Très bon", "PC portable gamer", text).value == expected
+
+
+def test_a_worn_battery_only_lowers_the_condition() -> None:
+    assert extract_condition("Correct", "", "batterie 60%").value == "fair"
+    assert extract_condition("Neuf", "", "batterie 60%").value == "good"
+    assert extract_condition("unknown", "", "batterie 60%").value == "unknown"
+    assert extract_condition("unknown", "", "batterie morte").value == "damaged"
+
+
+def test_screen_typos_and_short_forms() -> None:
+    assert extract_screen_hz("", "écran 165g hz").value == "unknown"
+    assert extract_screen_hz("", "écran 165d Hz").value == 165
+    assert extract_screen_hz("", "bus 120 MHz, 100k Hz").value == "unknown"
+    assert extract_screen_size("", "Écran : 18 WQXGA").value == 18.0
+    assert extract_screen_size("", "Écran 16 (2560x1600)").value == 16.0
+    assert extract_screen_size("", "Écran 16 millions de couleurs").value == "unknown"

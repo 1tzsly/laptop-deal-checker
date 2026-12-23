@@ -84,6 +84,10 @@ the ad does not state is `"unknown"`. If the title and description disagree, the
 is also `"unknown"` and the conflict is reported. `data/reference/model_specs.csv` fills
 a gap only for model codes that exist in a single configuration.
 
+**Condition.** The seller's own grade is used unless the text clearly disagrees. A dead battery
+makes the laptop `damaged`. A battery under 80% health, or described as weak, caps the grade at
+`good`.
+
 **Missing CPUs.** `data/reference/model_cpus.csv` lists the CPUs makers sold with a model and
 GPU, with a link to the maker's page for every row. If the maker's complete list
 (`full_list` is `yes`) has one CPU, it is filled in and tagged `cpu_source: table`. Otherwise

@@ -51,6 +51,8 @@ def _line(pattern: str, name: str, *, gaming: bool = True) -> _Line:
 
 
 _S = r"[\s\-]*"  # sellers write "Katana 15", "Katana-15" and "Katana15"
+# "Vector 16 HX AI" is another machine than "Vector 16 HX". "AI 9 HX 370" is a processor.
+_AI = rf"(?:{_S}(ai)(?!{_S}\d))?"
 _MODELS: tuple[_Line, ...] = (
     # MSI
     _line(rf"kat ?ana{_S}(15|17){_S}hx", "MSI Katana {0} HX"),
@@ -60,28 +62,28 @@ _MODELS: tuple[_Line, ...] = (
     _line(r"(?:thin )?gf(63|65|75)(?: thin)?", "MSI GF{0} Thin"),
     _line(rf"(?:msi )thin{_S}(15|a15|17)", "MSI Thin {0}"),
     _line(rf"thin{_S}(15|a15) (?:b1[23]|a1[23])\w+", "MSI Thin {0}"),
-    _line(rf"stealth{_S}(1[4-8])(?:{_S}ai)?{_S}studio", "MSI Stealth {0} Studio"),
+    _line(rf"stealth{_S}(1[4-8]){_AI}{_S}studio", "MSI Stealth {0} {1} Studio"),
     _line(rf"stealth{_S}(15m|1[4-8])", "MSI Stealth {0}"),
     _line(r"(?:msi )?gs(65|66|75|76|77)", "MSI Stealth GS{0}"),
-    _line(r"(?:msi )?ge ?(6[23678]|7[23568])(?: ?hx)?", "MSI Raider GE{0}"),
+    _line(r"(?:msi )?ge ?(6[23678]|7[23568])(?: ?(hx))?", "MSI Raider GE{0} {1}"),
     _line(rf"raider{_S}(16|18)", "MSI Raider {0}"),
-    _line(rf"raider{_S}(16|18){_S}(hx)", "MSI Raider {0} HX"),
-    _line(r"(?:msi )?gp(6[2-8]|7[2-8])(?: ?hx)?", "MSI Vector GP{0}"),
+    _line(rf"raider{_S}(16|18){_S}hx{_AI}", "MSI Raider {0} HX {1}"),
+    _line(r"(?:msi )?gp(6[2-8]|7[2-8])(?: ?(hx))?", "MSI Vector GP{0} {1}"),
     _line(r"(?:msi )?gl(6[2-5]|7[2-5])", "MSI GL{0}"),
-    _line(r"(?:msi )?gt(7[2-7])(?: ?hx)?", "MSI Titan GT{0}"),
+    _line(r"(?:msi )?gt(7[2-7])(?: ?(hx))?", "MSI Titan GT{0} {1}"),
     _line(rf"titan{_S}(18)", "MSI Titan {0}"),
-    _line(rf"titan{_S}(18){_S}hx", "MSI Titan {0} HX"),
+    _line(rf"titan{_S}(18){_S}hx{_AI}", "MSI Titan {0} HX {1}"),
     _line(rf"vector{_S}(a?1[678])", "MSI Vector {0}"),
-    _line(rf"vector{_S}(a?1[678])(?:{_S}20\d\d)?{_S}hx", "MSI Vector {0} HX"),
+    _line(rf"vector{_S}(a?1[678])(?:{_S}20\d\d)?{_S}hx{_AI}", "MSI Vector {0} HX {1}"),
     _line(rf"crosshair{_S}(a?1[5678])", "MSI Crosshair {0}"),
-    _line(rf"crosshair{_S}(a?1[5678])(?:{_S}max)?{_S}hx", "MSI Crosshair {0} HX"),
-    _line(rf"pulse{_S}(1[567])(?:{_S}ai)?", "MSI Pulse {0}"),
+    _line(rf"crosshair{_S}(a?1[5678])(?:{_S}max)?{_S}hx{_AI}", "MSI Crosshair {0} HX {1}"),
+    _line(rf"pulse{_S}(1[567]){_AI}", "MSI Pulse {0} {1}"),
     _line(rf"(?:pulse{_S})gl(66|76)", "MSI Pulse GL{0}"),
     _line(rf"bravo{_S}(15|17)", "MSI Bravo {0}"),
     _line(rf"sword{_S}(1[567])", "MSI Sword {0}"),
     _line(rf"(?:msi )?alpha{_S}(1[57])", "MSI Alpha {0}"),
     _line(rf"prestige{_S}(1[3-6])", "MSI Prestige {0}"),
-    _line(rf"prestige{_S}(1[3-6])(?:{_S}ai)?{_S}studio", "MSI Prestige {0} Studio"),
+    _line(rf"prestige{_S}(1[3-6]){_AI}{_S}studio", "MSI Prestige {0} {1} Studio"),
     # ASUS
     _line(rf"strix{_S}(g1[5-8]|g17|g18)(?!\d)", "ASUS ROG Strix {0}"),
     _line(rf"strix{_S}scar{_S}(1[5-8])", "ASUS ROG Strix Scar {0}"),
@@ -122,10 +124,10 @@ _MODELS: tuple[_Line, ...] = (
     _line(rf"ideapad{_S}(\d){_S}pro{_S}(1[46])", "Lenovo IdeaPad {0} Pro {1}"),
     _line(r"(?:ideapad )?(l340)(?:-1[57]\w*)?", "Lenovo IdeaPad {0}"),
     # Acer
-    _line(rf"nitro{_S}v{_S}(1[5-7])(?:{_S}ai)?", "Acer Nitro V {0}"),
+    _line(rf"nitro{_S}v{_S}(1[5-7]){_AI}", "Acer Nitro V {0} {1}"),
     _line(rf"nitro{_S}lite{_S}(16)", "Acer Nitro Lite {0}"),
     _line(rf"nitro{_S}(5|7|1[678])", "Acer Nitro {0}"),
-    _line(rf"helios{_S}neo{_S}(1[468])", "Acer Predator Helios Neo {0}"),
+    _line(rf"helios{_S}neo{_S}(1[468]){_AI}", "Acer Predator Helios Neo {0} {1}"),
     _line(rf"helios{_S}(300|500|700|1[68])", "Acer Predator Helios {0}"),
     _line(rf"predator{_S}triton{_S}(\d{{2,3}})", "Acer Predator Triton {0}"),
     # Dell
@@ -142,6 +144,7 @@ _MODELS: tuple[_Line, ...] = (
     _line(rf"yaoshi{_S}(1[5-8])(?:{_S}(pro|ultra))?", "Mechrevo Yaoshi {0} {1}"),
     _line(rf"(?:razer{_S})?blade{_S}(1[4-8])", "Razer Blade {0}"),
     _line(rf"erazer{_S}(crawler|deputy|defender|beast|major){_S}(\w+)", "Medion Erazer {0} {1}"),
+    _line(rf"erazer{_S}(crawler|deputy|defender|beast|major){_S}(1[5-8]){_S}([a-z]\d{{1,2}})", "Medion Erazer {0} {1} {2}"),
 )  # fmt: skip
 
 # "ROG STRIX" in the title and "G16" alone further down.
@@ -158,7 +161,7 @@ _NON_GAMING = re.compile(
     r"(?<![a-z0-9])(?:thinkpad|elitebook|probook|zbook|omnibook|latitude|precision|xps|macbook|"
     r"vostro|surface|chromebook|dell pro|travelmate|expertbook|prestige)(?![a-z])"
 )
-_KEEP_UPPER = re.compile(r"^(?=.*\d)[a-z0-9]+$")
+_KEEP_UPPER = re.compile(r"^(?:(?=.*\d)[a-z0-9]+|ai|hx)$")
 
 
 def is_gaming_family(text: str) -> bool:
@@ -177,14 +180,14 @@ def _models_in(text: str) -> list[str]:
             shown = [
                 g.upper() if _KEEP_UPPER.match(g) else g.capitalize() for g in match.groups(default="")
             ]
-            found.append(line.name.format(*shown).strip())
+            found.append(" ".join(line.name.format(*shown).split()))
     if (sku := find_sku_specs(folded)) and sku.model:
         found.append(sku.model)
     return found
 
 
 def _model_refines(vague: str, precise: str) -> bool:
-    return precise.startswith(vague + " ")
+    return precise.startswith(vague + " ") or (vague != precise and precise.replace(" AI", "") == vague)
 
 
 def extract_model(title: str = "", description: str = "") -> Extraction[str]:

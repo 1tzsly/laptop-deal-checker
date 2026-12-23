@@ -98,3 +98,8 @@ def test_bad_rows_are_refused(line: str, message: str, tmp_path: Path) -> None:
     path.write_text(f"{HEADER}{line}\n", encoding="utf-8")
     with pytest.raises(ValueError, match=message):
         read_cpu_table(path)
+
+
+def test_model_names_are_spelled_the_way_the_extractor_spells_them() -> None:
+    names = {row.model for row in read_cpu_table(MODEL_CPUS_CSV)}
+    assert {name: extract_model(name).value for name in names} == {name: name for name in names}
