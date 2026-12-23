@@ -55,6 +55,25 @@ def test_csv_labels_are_read_like_json(tmp_path: Path) -> None:
     assert scores["gpu"].labeled == 0
 
 
+def test_a_range_of_rows_can_be_scored(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    ads = [{"id": n, "title": "RAM 16 Go", "expected": {"ram_gb": 16 if n < 3 else 8}} for n in range(1, 5)]
+    path = str(write_labels(tmp_path / "l.json", *ads))
+    assert main([path, "--rows", "1-2", "--errors"]) == 0
+    first = capsys.readouterr().out
+    assert first.startswith("2 labelled ads")
+    assert "expected" not in first
+    assert main([path, "--rows", "3-4", "--errors"]) == 0
+    second = capsys.readouterr().out
+    assert "ad 3:" in second and "ad 4:" in second and "ad 1:" not in second
+    with pytest.raises(SystemExit):
+        main([path, "--rows", "4-3"])
+
+
+def test_table_cpus_are_not_scored_as_read_from_the_ad(tmp_path: Path) -> None:
+    ad = {"id": 1, "title": "MSI Cyborg 15 A13VE", "expected": {"cpu": "unknown"}}
+    assert evaluate(load_labels(write_labels(tmp_path / "l.json", ad)))["cpu"].accuracy == 1
+
+
 def test_ads_can_be_labelled_by_id_only(tmp_path: Path) -> None:
     path = write_labels(tmp_path / "l.json", {"id": "1002", "expected": {"ram_gb": 32, "storage_gb": 1024}})
     scores = evaluate(load_labels(path, FIXTURES))

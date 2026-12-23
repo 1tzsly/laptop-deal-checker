@@ -30,6 +30,11 @@ _NAMES: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"(?<![a-z])(?:fhd|full ?hd|1080p)(?! ?(?:\+|plus))"), "1920x1080"),
     (re.compile(r"(?:ecran|dalle|resolution|affichage|oled|ips)[^\n,;]{0,20}(?<![a-z])(?:4k|uhd)(?! ?graphi)"), "3840x2160"),
 )  # fmt: skip
+# Named right after the screen or its size, so it is the panel whatever the sentence is about.
+_PANEL = re.compile(
+    r"(?:(?<![a-z])(?:ecran|dalle|affichage|screen|display)(?! ?(?:externe|port))[^\n.;,\d]{0,12}|\d ?(?:\"|''|pouces?) ?)"
+    r"(?:w?qhd|fhd|full ?hd|1080p|wqxga|wuxga)(?: ?(?:\+|plus))?"
+)
 _NOT_THE_SCREEN = re.compile(
     r"[^\n.;]*(?:gaming|jeux?|jouer|webcam|camera|hdmi|streaming|ecran externe|moniteur)[^\n.;]*"
     r"(?:fhd|full ?hd|1080p|qhd|4k)[^\n.;]*"
@@ -38,7 +43,9 @@ _NOT_THE_SCREEN = re.compile(
 _VIDEO_OUTPUT = re.compile(
     r"(?:hdmi|display ?port)[^\n]{0,40}?\d{2,3} ?hz|\b[48]k ?(?:a|@)? ?\d{2,3} ?hz"
 )
-_HZ = re.compile(r"(?<![\d.,])(\d{2,3}) ?hz\b")
+_HZ = re.compile(r"(?<!\d)(?<!\d[.,])(\d{2,3}) ?(?:hz|hertz)\b")
+# "144 Hz, much smoother than 60 Hz"
+_COMPARED_RATE = re.compile(r"\b(?:than|superieure?s? aux?|que les?)\b[^\d\n]{0,20}\d{2,3} ?hz")
 
 
 def _sizes_in(text: str) -> list[float]:
@@ -70,7 +77,8 @@ def _resolutions_in(text: str) -> list[str]:
     ]
     if explicit:
         return explicit
-    folded = _NOT_THE_SCREEN.sub(" ", folded)
+    panel = [m[0] for m in _PANEL.finditer(folded)]
+    folded = " ; ".join(panel) if panel else _NOT_THE_SCREEN.sub(" ", folded)
     return [name for pattern, name in _NAMES if pattern.search(folded)]
 
 
@@ -89,7 +97,7 @@ def extract_screen_resolution(title: str = "", description: str = "") -> Extract
 
 
 def _rates_in(text: str) -> list[int]:
-    folded = _VIDEO_OUTPUT.sub(" ", fold(text))
+    folded = _COMPARED_RATE.sub(" ", _VIDEO_OUTPUT.sub(" ", fold(text)))
     return [int(m[1]) for m in _HZ.finditer(folded) if 60 <= int(m[1]) <= 480]
 
 

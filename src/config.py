@@ -13,6 +13,7 @@ REFERENCE_DIR = PROJECT_ROOT / "data" / "reference"
 NEW_PRICES_CSV = REFERENCE_DIR / "new_laptop_prices.csv"
 RAM_SSD_CSV = REFERENCE_DIR / "ram_ssd_prices.csv"
 MODEL_SPECS_CSV = REFERENCE_DIR / "model_specs.csv"
+MODEL_CPUS_CSV = REFERENCE_DIR / "model_cpus.csv"
 
 
 @dataclass(frozen=True, slots=True)

@@ -43,8 +43,13 @@ CREATE TABLE IF NOT EXISTS clean_ads (
     screen_resolution TEXT NOT NULL,
     screen_hz         INTEGER,
     condition         TEXT NOT NULL,
-    conflicts         TEXT[] NOT NULL
+    conflicts         TEXT[] NOT NULL,
+    cpu_source        TEXT NOT NULL,   -- 'ad', 'table' or 'unknown'
+    likely_cpus       TEXT[] NOT NULL  -- possible CPUs the ad does not state
 );
+-- For databases created before these two columns existed.
+ALTER TABLE clean_ads ADD COLUMN IF NOT EXISTS cpu_source TEXT NOT NULL DEFAULT 'unknown';
+ALTER TABLE clean_ads ADD COLUMN IF NOT EXISTS likely_cpus TEXT[] NOT NULL DEFAULT '{}';
 
 CREATE TABLE IF NOT EXISTS price_stats (
     match_level    TEXT NOT NULL,

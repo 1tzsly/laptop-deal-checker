@@ -27,6 +27,12 @@ from src.extract.gpu import extract_gpu, extract_gpu_wattage
         ("11th Gen Intel Core i5", "Intel Core i5 gen 11"),
         ("Core i7, très rapide", "Intel Core i7"),
         ("معالج i5 12450H", "Intel Core i5-12450H"),
+        ("RTX 3050 ,I7 1360P,32go ram", "Intel Core i7-1360P"),
+        ("ryzen 5 5600h,16go", "AMD Ryzen 5 5600H"),
+        ("i7 12700h,2.3 ghz", "Intel Core i7-12700H"),
+        ("Rayzen 7 5800H", "AMD Ryzen 7 5800H"),
+        ("Processeur : i511gH", "Intel Core i5 gen 11"),
+        ("i5 16g ram", "Intel Core i5"),  # RAM, not a generation
         ("Ryzen 7 4060", "AMD Ryzen 7"),  # a GPU number, not a CPU number
         ("i7 3200 MHz", "Intel Core i7"),  # RAM speed
         ("PC gamer puissant", "unknown"),
@@ -107,6 +113,8 @@ def test_gpu_conflict_between_title_and_description() -> None:
         ("RTX 3060 140W 6GB", 140),
         ("RTX 4070 Laptop GPU 8GB GDDR6 (140W)", 140),
         ("TGP 105W", 105),
+        ("RTX 5070 8 Go\nPuissance graphique maximale : 115 W avec Dynamic Boost", 115),
+        ("RTX 5080 (16 Go GDDR7, version pleine puissance, 150 W)", 150),
         ("RTX 3050 4 Go, chargeur 180W", "unknown"),
         ("RTX 4060\nChargeur d'origine 230W", "unknown"),
         ("Alimentation 240 W", "unknown"),

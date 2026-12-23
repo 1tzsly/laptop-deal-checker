@@ -49,6 +49,8 @@ _SEVERAL_LAPTOPS = re.compile(
     r"\bpc portables (?:gamers? )?(?:neufs|occasion|disponibles|a partir)|tous les modeles|"
     r"\bpc portable 1\b[\s\S]*\bpc portable 2\b"
 )
+# "14000 DH : RTX 3070 ..." then "8000 DH : RTX 3050 ...": a price list.
+_PRICE_HEADING = re.compile(r"^\W*(\d{1,2}[ .]?\d{3}) ?(?:dhs?|mad) ?:", re.MULTILINE)
 _AMOUNT = r"(\d{1,3}(?:[ .]\d{3})+|\d{3,6})"
 _PER_MONTH = re.compile(
     rf"{_AMOUNT} ?(?:dhs?|mad)? ?(?:/|par|le|au|chaque) ?mois\b|mensualites? (?:de|:|a)? ?{_AMOUNT}"
@@ -64,6 +66,9 @@ def _is_accessory(title: str) -> bool:
     laptop = min(
         (m.start() for p in (_LAPTOP, _PC_GAMER) if (m := p.search(title))), default=len(title)
     )
+    # "Livraison PC HP Pavilion" sells the PC; "Livraison partout au Maroc" sells nothing yet.
+    if accessory[0] == "livraison" and re.search(r"(?<![a-z])(?:pc|laptop)(?![a-z])", title):
+        return False
     named_first = accessory.start() < laptop
     # "Asus TUF F15 16 Go RAM 512 SSD" lists its parts; "Ram DDR5 32GB" is a part.
     parts_list = accessory[0] in ("ram", "ssd", "disque", "disque dur", "ecran", "batterie", "geforce")
@@ -107,7 +112,8 @@ def reject_before_specs(ad: RawAd, settings: Settings) -> RejectionReason | None
         return RejectionReason.NOT_A_LAPTOP
     if _OTHER_GOODS.search(title):
         return RejectionReason.BUNDLE
-    if _SEVERAL_LAPTOPS.search(text):
+    headings = {re.sub(r"\D", "", price) for price in _PRICE_HEADING.findall(description)}
+    if _SEVERAL_LAPTOPS.search(text) or len(headings) > 1:
         return RejectionReason.MULTI_LAPTOP
     if ad.price is None or ad.price == 0:
         return RejectionReason.MISSING_PRICE
@@ -120,7 +126,7 @@ def reject_before_specs(ad: RawAd, settings: Settings) -> RejectionReason | None
 
 def is_mobile_text(text: str) -> bool:
     """A mobile-only CPU suffix proves a laptop whatever else the ad mentions."""
-    return bool(re.search(r"(?<![a-z0-9])(?:i[3579][ \-]?)?\d{4,5} ?(?:hx|hs|hq|hk|h|u)(?![a-z0-9])", text))
+    return bool(re.search(r"(?<![a-z0-9])(?:i[3579][ \-]?)?\d{4,5} ?(?:hx|hs|hq|hk|hf|h|u)(?![a-z0-9])", text))
 
 
 def reject_after_specs(ad: RawAd, specs: LaptopSpecs) -> RejectionReason | None:

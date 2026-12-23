@@ -21,6 +21,7 @@ from src.config import Settings
 from src.models import RawAd
 from src.spark.pipeline import STATS_COLUMNS, clean_frames, price_stats_frame, raw_frame
 from src.spark.session import local_session
+from tests.conftest import make_ad
 
 
 @pytest.fixture(scope="module")
@@ -34,7 +35,7 @@ def spark() -> Iterator[SparkSession]:
 def many_ads(raw_ads: list[RawAd]) -> list[RawAd]:
     """The fixture ads plus reposts, repeated ids and copies at other prices."""
     rng = random.Random(7)
-    ads = list(raw_ads)
+    ads = [*raw_ads, make_ad("MSI Cyborg 15 A13VE", "i7, 16 Go RAM, 512 Go SSD", id="likely-cpu")]
     for number in range(150):
         ad = rng.choice(raw_ads)
         price = ad.price and ad.price + rng.randrange(-900, 900)
@@ -63,12 +64,15 @@ def test_cleaning_matches_python(
 ) -> None:
     expected = clean_ads(many_ads, settings)
     accepted, rejected = frames
-    spec_columns = ["brand", "model", "cpu", "gpu", "ram_gb", "storage_gb", "storage_type", "screen_size", "condition"]  # fmt: skip
+    spec_columns = ["brand", "model", "cpu", "gpu", "ram_gb", "storage_gb", "storage_type", "screen_size", "condition", "cpu_source"]  # fmt: skip
     columns = ["id", "price", "fingerprint", *spec_columns]
     records = [ad.to_record() | {"fingerprint": ad.fingerprint} for ad in expected.accepted]
     assert {tuple(row) for row in accepted.select(*columns).collect()} == {
         tuple(record[c] for c in columns) for record in records
     }
+    likely = {row["id"]: row["likely_cpus"] for row in accepted.select("id", "likely_cpus").collect()}
+    assert likely == {ad.id: list(ad.specs.likely_cpus) for ad in expected.accepted}
+    assert likely["likely-cpu"] == ["Intel Core i7-13620H"]
     assert accepted.count() == len(expected.accepted) > 40
     assert Counter((r["id"], r["reason"]) for r in rejected.collect()) == Counter(
         (ad.id, str(ad.reason)) for ad in expected.rejected

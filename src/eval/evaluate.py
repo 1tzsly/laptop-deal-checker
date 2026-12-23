@@ -2,11 +2,13 @@
 
     python -m src.eval.evaluate
     python -m src.eval.evaluate data/labeled/my_ads.json --pages data/raw --errors
+    python -m src.eval.evaluate data/labeled/my_ads.csv --rows 51-100
     python -m src.eval.evaluate --template 200 --pages data/raw > data/labeled/my_ads.json
 
 A labelled ad carries its own text, or just the ``id`` of an ad in ``--pages``.
 Fields left out (or ``null``) are not scored; ``"unknown"`` means the ad really
-does not say, which is how guessing gets caught.
+does not say, which is how guessing gets caught. Only what the ad states is scored:
+CPUs from ``model_cpus.csv`` are not.
 """
 
 from __future__ import annotations
@@ -136,6 +138,14 @@ def load_labels(path: Path, pages: Path | None = None) -> list[LabeledAd]:
     return labels
 
 
+def parse_rows(text: str) -> slice:
+    """ "51-100" means the 51st to the 100th ad of the label file, both included."""
+    first, dash, last = text.partition("-")
+    if not (dash and first.isdecimal() and last.isdecimal() and 1 <= int(first) <= int(last)):
+        raise argparse.ArgumentTypeError(f"{text!r} is not a range such as 1-50")
+    return slice(int(first) - 1, int(last))
+
+
 def evaluate(labels: Iterable[LabeledAd]) -> dict[str, FieldScore]:
     scores = {name: FieldScore() for name in SPEC_FIELDS}
     for label in labels:
@@ -190,6 +200,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m src.eval.evaluate", description="Score the spec extractors.")
     parser.add_argument("labels", type=Path, nargs="?", default=DEFAULT_LABELS, help=".json or .csv label file")
     parser.add_argument("--pages", type=Path, help="saved pages to look up ads that are labelled by id only")
+    parser.add_argument("--rows", type=parse_rows, metavar="A-B", help="score only these ads, in file order (e.g. 51-100)")
     parser.add_argument("--errors", action="store_true", help="list every wrong value")
     parser.add_argument("--template", type=int, metavar="N", help="print an empty label file for N ads from --pages")
     args = parser.parse_args(argv)
@@ -200,7 +211,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             ads = list(AvitoNextDataHtmlSource(args.pages).read())
             print(json.dumps(template(ads, args.template), ensure_ascii=False, indent=2))
             return 0
-        labels = load_labels(args.labels, args.pages)
+        labels = load_labels(args.labels, args.pages)[args.rows or slice(None)]
     except (SourceError, OSError, ValueError, KeyError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

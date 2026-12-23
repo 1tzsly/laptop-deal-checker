@@ -94,6 +94,20 @@ def test_wider_match_level_is_reported(references: list[str], capsys: pytest.Cap
     assert "New price           not on file" in out
 
 
+def test_likely_cpu_is_shown_apart_from_the_stated_one(
+    references: list[str], capsys: pytest.CaptureFixture[str]
+) -> None:
+    ad = ["check", *references, "--price", "9000", "MSI Cyborg 15 A13VE, 16 Go RAM"]
+    assert main(ad) == 0
+    out = capsys.readouterr().out
+    assert "Likely CPU          Intel Core i5-13420H or Intel Core i7-13620H (not stated in the ad" in out
+    assert "Unknown specs       cpu," in out
+    assert main([*ad, "--json"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["specs"]["cpu"] == report["cpu_source"] == "unknown"
+    assert report["likely_cpus"] == ["Intel Core i5-13420H", "Intel Core i7-13620H"]
+
+
 def test_price_and_text_can_come_from_standard_input(
     references: list[str], capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:

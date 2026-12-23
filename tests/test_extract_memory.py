@@ -22,6 +22,7 @@ from src.extract.capacity import extract_ram, extract_storage
         ("32/1tb", 32),
         ("رام 16 جيجا", 16),
         ("RAM 8 Go extensible jusqu'à 64 Go", 8),
+        ("i7/16ddr4/512gb", 16),
         ("RAM DDR4, 512 Go SSD", "unknown"),
         ("512 Go SSD", "unknown"),
     ],
@@ -41,6 +42,9 @@ def test_ram(text: str, expected: object) -> None:
         "16 Go de RAM, 6 Go de mémoire vidéo",
         "RTX 5060 avec 8GB de mémoire GDDR7, 16GB DDR5",
         "GTX 1650 4GB 16GB RAM",
+        "RTX 5070, 8 Go de mémoire dédiée\nRAM : 16 Go",
+        "RAM 16 Go\nCarte graphique de 4 Go de mémoire",
+        "RAM 16GB DDR5, RTX 4060 8GB DDR6",
     ],
 )
 def test_vram_is_not_ram(text: str) -> None:
@@ -68,6 +72,8 @@ def test_ram_conflict() -> None:
     ("text", "size", "kind"),
     [
         ("512 Go SSD NVMe", 512, "ssd"),
+        ("Double SSD (512 Go & 256 Go)", 768, "ssd"),
+        ("NVMe SSD : 256 Go\nSSD 2 : 512 Go", 768, "ssd"),
         ("SSD NVMe M.2 PCIe Gen4 x4 1 To", 1024, "ssd"),
         ("SSD NVMe PCIe 1 To", 1024, "ssd"),
         ("Disque dur : 512Gb SSD", 512, "ssd"),

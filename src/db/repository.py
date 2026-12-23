@@ -21,7 +21,7 @@ SCHEMA_SQL = Path(__file__).with_name("schema.sql")
 _CLEAN_COLUMNS = (
     "id", "title", "price", "adjusted_price", "city", "date", "seller_type", "brand", "model",
     "cpu", "gpu", "gpu_wattage", "ram_gb", "storage_gb", "storage_type", "screen_size",
-    "screen_resolution", "screen_hz", "condition", "conflicts",
+    "screen_resolution", "screen_hz", "condition", "conflicts", "cpu_source", "likely_cpus",
 )  # fmt: skip
 _STATS_COLUMNS = (
     "match_level", "model", "gpu", "cpu", "condition_band",

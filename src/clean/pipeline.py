@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 from src.clean.filters import reject_after_specs, reject_before_specs
 from src.config import Settings
+from src.extract.cpu_table import complete_cpu
 from src.extract.specs import extract_specs
 from src.models import CleanAd, RawAd, RejectedAd, RejectionReason
 from src.normalize import fingerprint_text
@@ -56,7 +57,7 @@ def clean_one(ad: RawAd, settings: Settings) -> CleanAd | RejectionReason:
         city=ad.city,
         date=ad.date,
         seller_type=ad.seller_type,
-        specs=specs,
+        specs=complete_cpu(specs, f"{ad.title}\n{ad.description}"),
         fingerprint=fingerprint(ad),
     )
 

@@ -43,23 +43,31 @@ _NOISE = [
         r"windows ?1[01]",
     )
 ]
+# System RAM is never plain DDR6: "RTX 4060 8GB DDR6" is video memory.
+_VIDEO_DDR = re.compile(r"(?<![a-z])ddr ?6(?!\d)")
 # The digit of "DDR4" must never be read as a size.
 _DDR = re.compile(r"(?<![a-z])(?:lp ?)?ddr ?[345]?[lx]?(?![a-z])")
 _TWO_DRIVES = re.compile(rf"(?<!\d)(\d) ?{_T} ?(?:plus|et|\+) ?(\d) ?{_T}")
+# "double SSD (500 Go & 256 Go)", or "NVMe SSD: 256 Go" then "SSD 2: 500 Go" on the next line
+_DOUBLE_SSD = re.compile(rf"(?:double|deux|2) ssd ?\(? ?(\d{{3,4}}) ?{_G} ?(?:&|\+|et|,|/) ?(\d{{3,4}}) ?{_G}")
+_SECOND_SSD = re.compile(r"(?<=[a-z0-9])[^\w\n]*\n[^\w\n]*(?:ssd|nvme) ?2 ?:")
 _KIT_BEFORE = re.compile(rf"(?<!\d)([1-4]) ?[x*] ?(\d{{1,2}}) ?{_G}")
 _KIT_AFTER = re.compile(rf"(?<!\d)(\d{{1,2}}) ?{_G} ?[x*] ?([1-4])(?!\d)")
 
 _VRAM = [
     re.compile(p)
     for p in (
-        rf"(?<![\d.,])(\d{{1,2}}) ?(?:{_G})? ?(?:de )?(?:v ?ram\b|(?:memoire )?gddr\w*|dedies?\b|dediees?\b|memoire (?:video|graphique)|graphi\w+)",
+        rf"(?<![\d.,])(\d{{1,2}}) ?(?:{_G})? ?(?:de )?(?:v ?ram\b|(?:memoire )?gddr\w*|(?:memoire )?dediee?s?\b|memoire (?:video|graphique)|graphi\w+)",
         rf"(?:\bv ?ram|memoire (?:video|graphique)|gddr\d?x?)\b[^\d\n,;]{{0,15}}(\d{{1,2}}) ?{_G}",
+        # "Carte graphique de 4 Go de memoire"
+        rf"(?:gpu|carte graphique)\b[^\d\n]{{0,25}}(\d{{1,2}}) ?{_G} (?:de )?memoire\b(?! (?:vive|ram))",
     )
 ]
 _RAM = [
     re.compile(p)
     for p in (
         rf"(?<![\d.,/])(\d{{1,3}})(?:\.0)? ?(?:{_G})? ?(?:de |of )?(?:memoire )?\(? ?{_RAM_WORD}(?![a-z])",
+        rf"(?<![\d.,])(\d{{1,2}}) ?(?:{_G})? ?ddr(?![a-z])",
         rf"(?<![a-z]){_RAM_WORD}\b[^\d\n;,]{{0,25}}(\d{{1,3}})(?:\.0)?(?![\d.]|/\d| ?{_T}| ?(?:x|pouce|\"))(?: ?{_G})?",
         rf"(?<![a-z])memoire\b[^\d\n;,]{{0,12}}(\d{{1,3}}) ?{_G}",
         rf"(?<![\d.,/])(\d{{1,3}}) ?{_G} (?:de )?memoire\b",
@@ -73,7 +81,7 @@ _SHORTHAND = re.compile(
 _BETWEEN_SLASHES = re.compile(r"(?<=[a-z])/(8|16|24|32|64)/(?=[a-z ])")
 _BARE_SIZE = re.compile(rf"(?<![\d.,])(\d{{1,3}}) ?{_G}")
 
-_SSD_WORD = r"(?:ssd|sdd|nvme|nvm)"
+_SSD_WORD = r"(?:ssd|sdd|ssfd|nvme|nvm)"
 _LABEL = re.compile(
     rf"(?<![a-z])(?:(?P<ssd>{_SSD_WORD}(?:[ \-/(,]*{_SSD_WORD})*)|(?P<hdd>hdd|hhd|disque mecanique))(?![a-z])"
 )
@@ -117,10 +125,12 @@ def _snap(size: float) -> int:
 
 
 def read_capacities(text: str) -> Capacities:
-    rest = _DDR.sub("ddr", fold(text))
+    rest = _DDR.sub("ddr", _VIDEO_DDR.sub("gddr", fold(text)))
     for pattern in _NOISE:
         rest = pattern.sub(" ", rest)
     rest = _TWO_DRIVES.sub(lambda m: f"{int(m[1]) + int(m[2])} to", rest)
+    rest = _DOUBLE_SSD.sub(r"ssd \1 go + ssd \2 go", rest)
+    rest = _SECOND_SSD.sub(" + ssd ", rest)
     rest = _KIT_BEFORE.sub(lambda m: f"{int(m[1]) * int(m[2])} go", rest)
     rest = _KIT_AFTER.sub(lambda m: f"{int(m[1]) * int(m[2])} go", rest)
     for pattern in _VRAM:

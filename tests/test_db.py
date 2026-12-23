@@ -108,6 +108,21 @@ def test_loading_twice_changes_nothing(
     assert refresh(connection, parts, settings) == first
 
 
+def test_likely_cpus_reach_a_database_made_before_that_column(
+    connection: Any, tmp_path: Path, parts: PartsPriceTable, settings: Settings
+) -> None:
+    connection.execute("ALTER TABLE clean_ads DROP COLUMN cpu_source, DROP COLUMN likely_cpus")
+    connection.commit()
+    create_schema(connection)
+    ad = KATANAS[0] | {"title": "MSI Cyborg 15 A13VE", "description": "PC portable gamer i7, 16 Go RAM"}
+    (tmp_path / "page.html").write_text(page(next_data([ad])), encoding="utf-8")
+    load(connection, tmp_path)
+    refresh(connection, parts, settings)
+    assert rows(connection, "SELECT cpu, cpu_source, likely_cpus FROM clean_ads") == [
+        ("Intel Core i7", "ad", ["Intel Core i7-13620H"])
+    ]
+
+
 def test_older_page_does_not_overwrite_newer_price(connection: Any, tmp_path: Path) -> None:
     newer, older = tmp_path / "newer.html", tmp_path / "older.html"
     newer.write_text(page(next_data([KATANAS[0] | {"price": 8000, "day": 20}])), encoding="utf-8")

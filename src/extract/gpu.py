@@ -132,6 +132,10 @@ _WATTS_AFTER_GPU = re.compile(
     rf"{_GPU_TOKEN}(?:(?!charg|alim|adapt|batter|\bwh\b|,? ram)[^\n;])" r"{0,45}?(?<![\d.,])(\d{2,3}) ?w(?:atts?)?\b"
 )
 _WATTS_LABEL = re.compile(r"\b(?:tgp|mgp|tdp gpu|gpu power)\b[^\d\n]{0,15}(\d{2,3}) ?w?\b")
+_WATTS_SPELLED_OUT = re.compile(
+    r"puissance (?:graphique|gpu|du gpu)\b[^\d\n]{0,20}(\d{2,3}) ?w(?:atts?)?\b"
+    r"|version pleine puissance[^\d\n]{0,15}(\d{2,3}) ?w(?:atts?)?\b"
+)
 _WATTS_BEFORE_LABEL = re.compile(r"(?<![\d.,])(\d{2,3}) ?w(?:atts?)? (?:de )?(?:tgp|mgp)\b")
 
 
@@ -140,6 +144,7 @@ def _wattages_in(text: str) -> list[int]:
     labelled = [
         int(m[1]) for p in (_WATTS_LABEL, _WATTS_BEFORE_LABEL) for m in p.finditer(folded)
     ]
+    labelled += [int(m[1] or m[2]) for m in _WATTS_SPELLED_OUT.finditer(folded)]
     values = labelled or [int(m[1]) for m in _WATTS_AFTER_GPU.finditer(folded)]
     return [w for w in values if 30 <= w <= 200]
 

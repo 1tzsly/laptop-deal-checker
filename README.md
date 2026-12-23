@@ -84,6 +84,14 @@ the ad does not state is `"unknown"`. If the title and description disagree, the
 is also `"unknown"` and the conflict is reported. `data/reference/model_specs.csv` fills
 a gap only for model codes that exist in a single configuration.
 
+**Missing CPUs.** `data/reference/model_cpus.csv` lists the CPUs makers sold with a model and
+GPU, with a link to the maker's page for every row. If the maker's complete list
+(`full_list` is `yes`) has one CPU, it is filled in and tagged `cpu_source: table`. Otherwise
+the possible CPUs are shown as `Likely CPU`, narrowed by what the ad does say ("i7" rules out
+the i5). A likely CPU never replaces the ad's own words and is never used to match ads. No row
+qualifies for filling in yet: most sources are spec sheets of single configurations, which
+cannot prove that no other CPU was sold.
+
 **Filtering.** Rejected ads are counted by reason: accessories, non-gaming laptops,
 wanted ads, missing or fake prices, monthly instalments, several laptops in one ad,
 bundles, things that are not laptops, and duplicates.
@@ -124,6 +132,9 @@ python -m src.eval.evaluate --template 200 --pages data/raw > data/labeled/my_ad
 ```bash
 python -m src.eval.evaluate data/labeled/my_ads.json --errors
 ```
+
+Add `--rows 51-100` to score only those ads, in file order. That lets you keep some labelled
+ads aside and check fixes against ads that did not guide them.
 
 Write `"unknown"` when the ad does not state a value, and leave `null` for anything you
 did not check. For each field the script prints:

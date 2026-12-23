@@ -43,6 +43,8 @@ CLEANED_SCHEMA = StructType(
         StructField("screen_hz", _INT),
         StructField("condition", _TEXT),
         StructField("conflicts", ArrayType(_TEXT)),
+        StructField("cpu_source", _TEXT),
+        StructField("likely_cpus", ArrayType(_TEXT)),
         StructField("condition_band", _TEXT),
         StructField("fingerprint", _TEXT),
         StructField("sort_date", _TEXT),

@@ -12,6 +12,7 @@ from dataclasses import dataclass
 
 from src.extract.lookup import find_sku_specs
 from src.extract.resolve import Extraction, resolve
+from src.models import UNKNOWN
 from src.normalize import fold
 
 _BRANDS: tuple[tuple[str, str], ...] = (
@@ -78,6 +79,9 @@ _MODELS: tuple[_Line, ...] = (
     _line(rf"(?:pulse{_S})gl(66|76)", "MSI Pulse GL{0}"),
     _line(rf"bravo{_S}(15|17)", "MSI Bravo {0}"),
     _line(rf"sword{_S}(1[567])", "MSI Sword {0}"),
+    _line(rf"(?:msi )?alpha{_S}(1[57])", "MSI Alpha {0}"),
+    _line(rf"prestige{_S}(1[3-6])", "MSI Prestige {0}"),
+    _line(rf"prestige{_S}(1[3-6])(?:{_S}ai)?{_S}studio", "MSI Prestige {0} Studio"),
     # ASUS
     _line(rf"strix{_S}(g1[5-8]|g17|g18)(?!\d)", "ASUS ROG Strix {0}"),
     _line(rf"strix{_S}scar{_S}(1[5-8])", "ASUS ROG Strix Scar {0}"),
@@ -86,7 +90,22 @@ _MODELS: tuple[_Line, ...] = (
     _line(rf"tuf{_S}(?:gaming{_S})?dash{_S}(f?15)", "ASUS TUF Dash F15"),
     _line(rf"tuf{_S}(?:gaming{_S})?(?:laptop{_S})?([fa]1[4-8])", "ASUS TUF Gaming {0}"),
     _line(rf"(?:asus{_S})gaming{_S}v16|vivobook{_S}v16", "ASUS Gaming V16"),
+    # ASUS chassis codes name the line and size: G713PV is a Strix G17, FX507ZM a TUF F15.
+    _line(r"g(?:512|513)[a-z]{1,3}", "ASUS ROG Strix G15"),
+    _line(r"g614[a-z]{1,3}", "ASUS ROG Strix G16"),
+    _line(r"g(?:712|713)[a-z]{1,3}|g731g[tu]", "ASUS ROG Strix G17"),
+    _line(r"g814[a-z]{1,3}", "ASUS ROG Strix G18"),
+    _line(r"fx50[67][a-z]{1,3}\d?", "ASUS TUF Gaming F15"),
+    _line(r"fa50[67][a-z]{1,3}\d?", "ASUS TUF Gaming A15"),
+    _line(r"fx70[67][a-z]{1,3}\d?", "ASUS TUF Gaming F17"),
+    _line(r"fa70[67][a-z]{1,3}\d?", "ASUS TUF Gaming A17"),
+    _line(r"(fx[57]05)(?:[a-z]{1,2})?", "ASUS TUF Gaming {0}"),
+    _line(r"(g(?:75[0-2]|l(?:50[234]|55[23]|70[234])))(?:[a-z]{1,2})?", "ASUS ROG {0}"),
+    _line(r"(x550)[a-z]{2,3}", "ASUS {0}"),
+    _line(rf"vivobook{_S}(1[4-8]x?)", "ASUS Vivobook {0}"),
+    _line(rf"vivobook{_S}pro{_S}(1[4-8]x?)", "ASUS Vivobook Pro {0}"),
     # HP
+    _line(rf"omen{_S}x{_S}2{_S}s", "HP Omen X 2S"),
     _line(rf"(?:hp)?victus{_S}(?:by hp{_S})?(1[56])", "HP Victus {0}"),
     _line(rf"(?:hp)?omen{_S}max{_S}(16)", "HP Omen Max {0}"),
     _line(rf"(?:hp)?omen{_S}transcend{_S}(14|16)", "HP Omen Transcend {0}"),
@@ -100,6 +119,8 @@ _MODELS: tuple[_Line, ...] = (
     _line(rf"legion{_S}(y\d{{3}}|r[79]000\w?)", "Lenovo Legion {0}"),
     _line(rf"loq{_S}(1[5-7])\w*", "Lenovo LOQ {0}"),
     _line(rf"ideapad{_S}gaming{_S}(3)i?", "Lenovo IdeaPad Gaming {0}"),
+    _line(rf"ideapad{_S}(\d){_S}pro{_S}(1[46])", "Lenovo IdeaPad {0} Pro {1}"),
+    _line(r"(?:ideapad )?(l340)(?:-1[57]\w*)?", "Lenovo IdeaPad {0}"),
     # Acer
     _line(rf"nitro{_S}v{_S}(1[5-7])(?:{_S}ai)?", "Acer Nitro V {0}"),
     _line(rf"nitro{_S}lite{_S}(16)", "Acer Nitro Lite {0}"),
@@ -118,9 +139,15 @@ _MODELS: tuple[_Line, ...] = (
     _line(rf"gigabyte{_S}(g[567])", "Gigabyte {0}"),
     _line(rf"gigabyte{_S}(?:gaming{_S})?(a1[68])", "Gigabyte Gaming {0}"),
     # Others
+    _line(rf"yaoshi{_S}(1[5-8])(?:{_S}(pro|ultra))?", "Mechrevo Yaoshi {0} {1}"),
     _line(rf"(?:razer{_S})?blade{_S}(1[4-8])", "Razer Blade {0}"),
     _line(rf"erazer{_S}(crawler|deputy|defender|beast|major){_S}(\w+)", "Medion Erazer {0} {1}"),
 )  # fmt: skip
+
+# "ROG STRIX" in the title and "G16" alone further down.
+_STRIX = re.compile(r"(?<![a-z])strix(?![a-z])")
+_STRIX_SIZE = re.compile(r"(?<![a-z0-9])g1[5-8](?![a-z0-9])")
+_NOT_PLAIN_STRIX = re.compile(r"scar|zephyrus|dell")
 
 _FAMILIES = re.compile(
     r"(?<![a-z0-9])(?:rog|tuf|strix|zephyrus|katana|cyborg|crosshair|raider|legion|loq|victus|omen|"
@@ -147,9 +174,10 @@ def _models_in(text: str) -> list[str]:
     found: list[str] = []
     for line in _MODELS:
         for match in line.pattern.finditer(folded):
-            groups = [g for g in match.groups() if g]
-            shown = [g.upper() if _KEEP_UPPER.match(g) else g.capitalize() for g in groups]
-            found.append(line.name.format(*shown))
+            shown = [
+                g.upper() if _KEEP_UPPER.match(g) else g.capitalize() for g in match.groups(default="")
+            ]
+            found.append(line.name.format(*shown).strip())
     if (sku := find_sku_specs(folded)) and sku.model:
         found.append(sku.model)
     return found
@@ -161,6 +189,11 @@ def _model_refines(vague: str, precise: str) -> bool:
 
 def extract_model(title: str = "", description: str = "") -> Extraction[str]:
     result = resolve("model", _models_in(title), _models_in(description), _model_refines)
+    if result.value == UNKNOWN and result.conflict is None:
+        text = fold(f"{title}\n{description}")
+        sizes = set(_STRIX_SIZE.findall(text))
+        if len(sizes) == 1 and _STRIX.search(text) and not _NOT_PLAIN_STRIX.search(text):
+            return Extraction(f"ASUS ROG Strix {sizes.pop().upper()}")
     # Shops append keyword lists naming other laptops, so a clear title settles it.
     if result.conflict and len(set(_models_in(title))) == 1 and len(set(_models_in(description))) > 1:
         return Extraction(_models_in(title)[0])
@@ -175,7 +208,7 @@ def _brands_in(text: str) -> list[str]:
 
 def extract_brand(title: str = "", description: str = "") -> Extraction[str]:
     model = extract_model(title, description).value
-    if model != "unknown":
+    if model != UNKNOWN:
         maker = "Dell" if model.startswith("Alienware") else model.split()[0]
         return Extraction(maker)
     return resolve("brand", _brands_in(title), _brands_in(description))

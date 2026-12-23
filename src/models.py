@@ -35,6 +35,14 @@ class SellerType(StrEnum):
     UNKNOWN = "unknown"
 
 
+class CpuSource(StrEnum):
+    """Where ``LaptopSpecs.cpu`` comes from."""
+
+    AD = "ad"
+    TABLE = "table"  # data/reference/model_cpus.csv
+    UNKNOWN = "unknown"
+
+
 class Condition(StrEnum):
     NEW = "new"
     LIKE_NEW = "like_new"
@@ -113,6 +121,8 @@ class LaptopSpecs:
     screen_hz: IntSpec = UNKNOWN
     condition: str = UNKNOWN
     conflicts: tuple[str, ...] = ()
+    cpu_source: CpuSource = CpuSource.UNKNOWN
+    likely_cpus: tuple[str, ...] = ()  # possible, not stated: never used for matching
 
     def unknown_fields(self) -> list[str]:
         return [name for name in SPEC_FIELDS if getattr(self, name) == UNKNOWN]
@@ -142,6 +152,8 @@ class CleanAd:
             if record[name] == UNKNOWN:
                 record[name] = None
         record["conflicts"] = list(self.specs.conflicts)
+        record["cpu_source"] = str(self.specs.cpu_source)
+        record["likely_cpus"] = list(self.specs.likely_cpus)
         record.update(
             id=self.id,
             title=self.title,

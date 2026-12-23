@@ -32,7 +32,7 @@ from src.config import (
 from src.ingest.avito_html import AvitoNextDataHtmlSource
 from src.ingest.privacy import redact_contacts
 from src.ingest.source import SourceError
-from src.models import SPEC_FIELDS, UNKNOWN, CleanAd, RawAd, RejectionReason, SellerType
+from src.models import SPEC_FIELDS, UNKNOWN, CleanAd, CpuSource, RawAd, RejectionReason, SellerType
 
 _CONDITIONS = ("Neuf", "Comme neuf", "Très bon", "Bon", "Correct", "Endommagé")
 
@@ -108,6 +108,10 @@ def render(report: Report, context: Context) -> str:
     lines += ["", "Specs read from the ad"]
     lines += [f"  {name:<18}{getattr(specs, name)}" for name in SPEC_FIELDS if getattr(specs, name) != UNKNOWN]
     lines.append(f"Unknown specs       {', '.join(specs.unknown_fields()) or 'none'}")
+    if specs.cpu_source == CpuSource.TABLE:
+        lines.append("  the CPU is not in the ad: it is the only one this model and GPU were sold with")
+    if specs.likely_cpus:
+        lines.append(f"Likely CPU          {' or '.join(specs.likely_cpus)} (not stated in the ad, not used to match)")
     lines += [f"  conflict: {conflict}" for conflict in specs.conflicts]
     if context.parts.is_sample or (report.new_price and report.new_price.is_sample):
         lines += ["", "CAUTION: data/reference still holds invented SAMPLE prices. Replace them with real shop prices."]  # fmt: skip
@@ -140,6 +144,8 @@ def to_json(report: Report) -> dict[str, Any]:
         "specs": {name: getattr(ad.specs, name) for name in SPEC_FIELDS},
         "unknown_specs": ad.specs.unknown_fields(),
         "conflicts": list(ad.specs.conflicts),
+        "cpu_source": str(ad.specs.cpu_source),
+        "likely_cpus": list(ad.specs.likely_cpus),
     }  # fmt: skip
 
 
@@ -223,6 +229,9 @@ def _print_summary(result: CleanResult) -> None:
     for name in SPEC_FIELDS:
         known = sum(getattr(ad.specs, name) != UNKNOWN for ad in ads)
         print(f"  {name:<18}{known / len(ads):>5.0%}")
+    filled = sum(ad.specs.cpu_source == CpuSource.TABLE for ad in ads)
+    likely = sum(bool(ad.specs.likely_cpus) for ad in ads)
+    print(f"cpu not stated: {filled} filled from the model table, {likely} more with likely CPUs only")
 
 
 def build_parser() -> argparse.ArgumentParser:

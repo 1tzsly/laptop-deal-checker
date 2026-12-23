@@ -27,6 +27,8 @@ R = RejectionReason
         ("PS5 et PC portable gamer", "", 9000, R.BUNDLE),
         ("2 PC portables gamer", "", 9000, R.MULTI_LAPTOP),
         ("PC gamer", "Plusieurs PC portables gamer disponibles", 9000, R.MULTI_LAPTOP),
+        ("PC portable gamer", "15000 DH : RTX 4070, i7\n\n9000 DH : RTX 4050, i5", 9000, R.MULTI_LAPTOP),
+        ("Livraison partout au Maroc", "PC portable gamer", 9000, R.ACCESSORY),
         ("HP Victus 15 RTX 4050", "", None, R.MISSING_PRICE),
         ("HP Victus 15 RTX 4050", "", 1, R.FAKE_PRICE),
         ("HP Victus 15 RTX 4050", "", 1111, R.FAKE_PRICE),
@@ -55,6 +57,8 @@ def test_rejections(
         ("HP Victus 15 RTX 4050", "Utilisé 10 mois, garantie 2 mois"),
         ("Acer Nitro 5 PC portable gamer", "RTX 3060"),
         ("PC portable gamer", "très bonne machine"),
+        ("Livraison gratuite PC HP Victus 15", "RTX 4050"),
+        ("HP Victus 15 RTX 4050", "8000 DH : dernier prix"),
     ],
 )
 def test_traps_that_must_be_kept(title: str, description: str, settings: Settings) -> None:

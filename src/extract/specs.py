@@ -1,4 +1,4 @@
-"""Runs every extractor on one ad."""
+"""Runs every extractor on one ad. The result holds only what the ad itself says."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from src.extract.cpu import extract_cpu
 from src.extract.gpu import extract_gpu, extract_gpu_wattage
 from src.extract.model import extract_brand, extract_model
 from src.extract.screen import extract_screen_hz, extract_screen_resolution, extract_screen_size
-from src.models import UNKNOWN, LaptopSpecs
+from src.models import UNKNOWN, CpuSource, LaptopSpecs
 
 
 def extract_specs(title: str, description: str, declared_condition: str = UNKNOWN) -> LaptopSpecs:
@@ -34,4 +34,5 @@ def extract_specs(title: str, description: str, declared_condition: str = UNKNOW
         screen_hz=hz.value,
         condition=condition.value,
         conflicts=tuple(part.conflict for part in parts if part.conflict),
+        cpu_source=CpuSource.UNKNOWN if cpu.value == UNKNOWN else CpuSource.AD,
     )

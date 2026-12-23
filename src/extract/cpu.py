@@ -8,8 +8,8 @@ from src.extract.resolve import Extraction, resolve
 from src.normalize import fold
 
 _INTEL_I = re.compile(
-    r"(?<![a-z0-9])i ?([3579])[ \-/]*(1?\d{4})(g[1-7])?[ \-]?(hx|hk|hq|hs|kf|ks|mq|qm|h|u|p|k|f|m|y)?"
-    r"(?![a-z0-9]|[.,]\d| ?(?:mhz|mt|go|gb))"
+    r"(?<![a-z0-9])i ?([3579])[ \-/]*(1?\d{4})(g[1-7])?[ \-]?"
+    r"(?:(hx|hk|hq|hs|hf|kf|ks|mq|qm|h|u|p|k|f|m|y)(?![a-z0-9]|\.\d)|(?![a-z0-9]|[.,]\d| ?(?:mhz|mt|go|gb)))"
 )
 _INTEL_ULTRA = re.compile(r"(?<![a-z0-9])ultra ?([579])[ \-]*(\d{3}) ?(hx|hk|h|u|v|k)(?![a-z0-9])")
 _INTEL_CORE = re.compile(r"(?<![a-z0-9])core ?([3579])[ \-]*(\d{3}) ?(hx|h|u)(?![a-z0-9])")
@@ -17,13 +17,15 @@ _RYZEN_AI = re.compile(
     r"(?<![a-z0-9])ryzen ?(?:ai ?([579])|([579]) ?ai) ?(?:(hx) ?)?(\d{3})(?![a-z0-9]|[.,]\d)"
 )
 _RYZEN = re.compile(
-    r"(?<![a-z0-9])(?:ryzen ?|r)([3579])(?: ?pro)?[ \-]*(\d{4}|2[1-7]0) ?(hx3d|hx|hs|h|u|x|g)?"
-    r"(?![a-z0-9]|[.,]\d| ?(?:mhz|mt|go|gb))"
+    r"(?<![a-z0-9])(?:ryzen ?|r)([3579])(?: ?pro)?[ \-]*(\d{4}|2[1-7]0) ?"
+    r"(?:(hx3d|hx|hs|h|u|x|g)(?![a-z0-9]|\.\d)|(?![a-z0-9]|[.,]\d| ?(?:mhz|mt|go|gb)))"
 )
 _GEN = r"(\d{1,2}) ?(?:eme|ieme|th|e|er|nd|rd)? ?(?:gen|generation)\b"
 _INTEL_GEN_AFTER = re.compile(rf"(?<![a-z0-9])i ?([3579])(?: de| -|,)? ?(?:la )?{_GEN}")
 _INTEL_ORDINAL_AFTER = re.compile(r"(?<![a-z0-9])i ?([3579]) (\d{1,2})(?:eme|ieme|th|e)\b")
 _INTEL_GEN_BEFORE = re.compile(rf"{_GEN} (?:intel )?(?:core )?i ?([3579])(?![a-z0-9])")
+# "i510gh": i5, 10th generation, H series.
+_INTEL_GEN_GLUED = re.compile(r"(?<![a-z0-9])i([3579])(1[0-4])g(?:en)?h?(?![a-z0-9])")
 _INTEL_FAMILY = re.compile(r"(?<![a-z0-9])i ?([3579])(?![a-z0-9]|[.,]\d)")
 _INTEL_CORE_SPACED = re.compile(r"\bcore i ([3579])\b")
 _RYZEN_FAMILY = re.compile(r"(?<![a-z0-9])ryzen ?([3579])(?![a-z0-9]|[.,]\d)")
@@ -32,7 +34,7 @@ _GPU_NUMBERS = re.compile(r"[2345]0[5-9]0")
 
 
 def _cpus_in(text: str) -> list[str]:
-    folded = _INTEL_CORE_SPACED.sub(r"core i\1", fold(text)).replace("\n", " ; ")
+    folded = _INTEL_CORE_SPACED.sub(r"core i\1", fold(text)).replace("\n", " ; ").replace("rayzen", "ryzen")
     found: list[str] = []
     for m in _INTEL_I.finditer(folded):
         digits, graphics, suffix = m[2], m[3] or "", m[4] or ""
@@ -50,6 +52,7 @@ def _cpus_in(text: str) -> list[str]:
         found.append(f"AMD Ryzen {m[1]} {m[2]}{(m[3] or '').upper()}")
     found += [f"Intel Core i{m[1]} gen {int(m[2])}" for m in _INTEL_GEN_AFTER.finditer(folded)]
     found += [f"Intel Core i{m[1]} gen {int(m[2])}" for m in _INTEL_ORDINAL_AFTER.finditer(folded)]
+    found += [f"Intel Core i{m[1]} gen {int(m[2])}" for m in _INTEL_GEN_GLUED.finditer(folded)]
     found += [f"Intel Core i{m[2]} gen {int(m[1])}" for m in _INTEL_GEN_BEFORE.finditer(folded)]
     found += [f"Intel Core i{m[1]}" for m in _INTEL_FAMILY.finditer(folded)]
     found += [f"AMD Ryzen {m[1]}" for m in _RYZEN_FAMILY.finditer(folded)]
@@ -70,7 +73,7 @@ def _intel_generation(cpu: str) -> int | None:
     return None
 
 
-def _cpu_refines(vague: str, precise: str) -> bool:
+def cpu_refines(vague: str, precise: str) -> bool:
     if is_exact_cpu(vague):
         # "i7-9750" is a sloppy way to write "i7-9750H".
         return re.fullmatch(re.escape(vague) + r"[A-Z]+\d?", precise) is not None
@@ -92,4 +95,4 @@ def extract_cpu(title: str = "", description: str = "") -> Extraction[str]:
     in_description = _cpus_in(description)
     # Keyword lists ("i5 i7 i9 gamer") lose to an actual part number.
     in_description = [c for c in in_description if is_exact_cpu(c)] or in_description
-    return resolve("cpu", _cpus_in(title), in_description, _cpu_refines)
+    return resolve("cpu", _cpus_in(title), in_description, cpu_refines)
