@@ -93,7 +93,7 @@ flowchart LR
     filters --> spark["PySpark<br/>src/spark"]
     spark -. "same statistics,<br/>checked by a test" .- compare
     source --> airflow["Airflow DAG"]
-    airflow --> postgres[("PostgreSQL<br/>raw_ads, clean_ads,<br/>price_stats")]
+    airflow --> postgres[("PostgreSQL<br/>raw_ads, clean_ads,<br/>price_history, price_stats")]
 ```
 
 **Reading.** Only the id, title, description, price, city, date, condition and
@@ -210,6 +210,9 @@ docker compose exec airflow cat /opt/airflow/simple_auth_manager_passwords.json.
 The `process_saved_pages` DAG runs every hour, or when you trigger it. It loads the pages
 in `data/raw/` that it has not seen before, then rebuilds `clean_ads` and `price_stats`. A
 page it cannot read does not block the others, but the run is marked as failed.
+
+`price_history` keeps one price per ad and per day. The day is when the page was loaded,
+not when you saved it, so keep Docker running and add pages on the day you save them.
 
 ```bash
 docker compose exec postgres psql -U laptop -c "SELECT * FROM price_stats ORDER BY ad_count DESC LIMIT 10"

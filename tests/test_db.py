@@ -30,7 +30,7 @@ psycopg = pytest.importorskip("psycopg")
 @pytest.fixture
 def connection() -> Iterator[Any]:
     with psycopg.connect(URL) as conn:
-        conn.execute("DROP TABLE IF EXISTS clean_ads, raw_ads, price_stats, ingested_files")
+        conn.execute("DROP TABLE IF EXISTS clean_ads, raw_ads, price_stats, ingested_files, price_history CASCADE")
         conn.commit()
         create_schema(conn)
         yield conn

@@ -51,6 +51,14 @@ CREATE TABLE IF NOT EXISTS clean_ads (
 ALTER TABLE clean_ads ADD COLUMN IF NOT EXISTS cpu_source TEXT NOT NULL DEFAULT 'unknown';
 ALTER TABLE clean_ads ADD COLUMN IF NOT EXISTS likely_cpus TEXT[] NOT NULL DEFAULT '{}';
 
+-- The price of each ad on each day a page showing it was loaded.
+CREATE TABLE IF NOT EXISTS price_history (
+    ad_id   TEXT NOT NULL,
+    seen_on DATE NOT NULL DEFAULT CURRENT_DATE,
+    price   INTEGER NOT NULL,
+    PRIMARY KEY (ad_id, seen_on)
+);
+
 CREATE TABLE IF NOT EXISTS price_stats (
     match_level    TEXT NOT NULL,
     model          TEXT NOT NULL,  -- '' at the two gpu+cpu levels

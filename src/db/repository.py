@@ -66,6 +66,15 @@ def ingest_file(connection: Any, page: Path) -> int:
                 """,
                 [_raw_row(ad) for ad in ads],
             )
+            # From raw_ads, not from the page, so an old page cannot bring back an old price.
+            cursor.execute(
+                """
+                INSERT INTO price_history (ad_id, price)
+                SELECT id, price FROM raw_ads WHERE id = ANY(%s) AND price IS NOT NULL
+                ON CONFLICT (ad_id, seen_on) DO UPDATE SET price = EXCLUDED.price
+                """,
+                ([ad.id for ad in ads],),
+            )
             cursor.execute(
                 "INSERT INTO ingested_files (sha256, file_name, ad_count) VALUES (%s, %s, %s) "
                 "ON CONFLICT (sha256) DO NOTHING",
