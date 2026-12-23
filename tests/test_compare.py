@@ -311,11 +311,11 @@ def test_new_price_needs_the_same_gpu_and_prefers_the_same_cpu() -> None:
     assert table.find(replace(KATANA, gpu="unknown")) is None
 
 
-def test_shipped_files_load_and_are_marked_as_samples() -> None:
-    assert PartsPriceTable.load(RAM_SSD_CSV).is_sample
+def test_shipped_files_load_and_hold_real_shop_prices() -> None:
+    assert not PartsPriceTable.load(RAM_SSD_CSV).is_sample
     found = NewPriceTable.load(NEW_PRICES_CSV).find(replace(KATANA, model="MSI Cyborg 15", cpu="unknown"))
     assert found is not None
-    assert found.is_sample
+    assert not found.is_sample
     assert load_settings() == Settings()
 
 

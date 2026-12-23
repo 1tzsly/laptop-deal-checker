@@ -1,19 +1,12 @@
-component,capacity_gb,price_dh,shop,date
-ram,4,250,SAMPLE shop A,2026-12-15
-ram,8,600,SAMPLE shop A,2026-12-15
-ram,8,650,SAMPLE shop B,2026-12-18
-ram,16,1200,SAMPLE shop A,2026-12-15
-ram,16,1300,SAMPLE shop B,2026-12-18
-ram,32,2600,SAMPLE shop A,2026-12-15
-ram,32,2700,SAMPLE shop B,2026-12-18
-ram,48,4000,SAMPLE shop A,2026-12-15
-ssd,128,200,SAMPLE shop A,2026-12-15
-ssd,256,350,SAMPLE shop A,2026-12-15
-ssd,256,380,SAMPLE shop B,2026-12-18
-ssd,512,650,SAMPLE shop A,2026-12-15
-ssd,512,700,SAMPLE shop B,2026-12-18
-ssd,1024,1150,SAMPLE shop A,2026-12-15
-ssd,1024,1250,SAMPLE shop B,2026-12-18
-ssd,2048,2300,SAMPLE shop A,2026-12-15
-ssd,2048,2400,SAMPLE shop B,2026-12-18
-ssd,4096,4400,SAMPLE shop A,2026-12-15
+component,capacity_gb,price_dh,shop,date,url
+ram,8,999,pcportable.ma,2026-12-23,https://pcportable.ma/product/kingston-fury-impact-8-go-ddr4-3200-mhz-cl20-sodimm/
+ram,8,799,ultrapc.ma,2026-12-23,https://www.ultrapc.ma/memoire-vive-pc-portable/11623-innovation-it-so-dimm-8go-1x8go-ddr4-3200-mhz-cl22.html
+ram,16,1800,gamerstoremaroc.com,2026-12-23,https://gamerstoremaroc.com/p/ram-16gb-ddr5-4800mt-s-hiksemi-hiker-ram-laptop-sodimm
+ram,16,399,pcportable.ma,2026-12-23,https://pcportable.ma/product/lexar-ddr4-16gb-so-dimm-3200mhz-cl22/
+ssd,256,399,pcportable.ma,2026-12-23,https://pcportable.ma/product/lexar-nm620-m-2-pcie-nvme-256gb/
+ssd,512,669,pcportable.ma,2026-12-23,https://pcportable.ma/product/lexar-nm610-pro-m-2-pcie-nvme-500gb/
+ssd,512,1299,ultrapc.ma,2026-12-23,https://www.ultrapc.ma/disques-ssd/6930-lexar-nm620-m2-pcie-nvme-512gb.html
+ssd,1024,1999,pcportable.ma,2026-12-23,https://pcportable.ma/product/lexar-nm790-m-2-pcie-nvme-1tb/
+ssd,1024,1499,ultrapc.ma,2026-12-23,https://www.ultrapc.ma/disques-ssd/11418-intenso-top-performance-1to-m2.html
+ssd,2048,1899,pcportable.ma,2026-12-23,https://pcportable.ma/product/samsung-ssd-990-evo-plus-m2-pcie-nvme-2tb-vitesse-sequentielle-7-250-mos-2/
+ssd,2048,3799,ultrapc.ma,2026-12-23,https://www.ultrapc.ma/disques-ssd/9896-kingston-ssd-nv3-2tb-m2-nvme.html

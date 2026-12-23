@@ -150,9 +150,9 @@ def test_pages_lists_each_ad_and_the_rejections(
     assert len(json.loads(capsys.readouterr().out)["reports"]) == 13
 
 
-def test_bundled_sample_prices_are_flagged(capsys: pytest.CaptureFixture[str]) -> None:
+def test_bundled_shop_prices_are_not_flagged(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["check", "--market", str(FIXTURES), "--price", "9500", KATANA]) == 0
-    assert "invented SAMPLE prices" in capsys.readouterr().out
+    assert "invented SAMPLE prices" not in capsys.readouterr().out
 
 
 def test_unreadable_page_is_an_error(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

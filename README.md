@@ -11,11 +11,11 @@ yourself and the tool reads the files.
 
 > **Read this before you trust a verdict**
 >
-> - **The shop prices are invented samples.** Replace both price lists in `data/reference/`
->   with real ones. Reports print a `CAUTION` line until you do.
-> - **Most ads get `not enough data`.** That was the result for 238 of the 291 gaming laptops
+> - **The shop prices are a small snapshot.** They were read from four Moroccan shop websites
+>   on 23 December 2026. Some new-laptop prices rest on a single offer.
+> - **Most ads get `not enough data`.** That was the result for 247 of the 291 gaming laptops
 >   on the saved pages. Only 12 got a used-price verdict, all of them `rough` (matched by CPU
->   family, not by the same CPU). The other 41 verdicts rest only on the invented shop prices.
+>   family, not by the same CPU). The other 32 verdicts rest only on the shop prices.
 > - **Accuracy was not measured on unseen ads.** How often the tool misreads a new ad is unknown.
 > - **The data is from 23 December 2026.** Prices change after that day.
 
@@ -32,17 +32,17 @@ python -m src.cli check --market tests/fixtures --price 9500 --condition "Très 
 
 ```text
 VERDICT: GOOD DEAL
-  - Adjusted price 7,725 DH is below the cheapest quarter of comparable used ads (Q1 8,650 DH).
+  - Adjusted price 7,449 DH is below the cheapest quarter of comparable used ads (Q1 8,487 DH).
   - No local new price on file for this model and GPU.
 
 Asking price        9,500 DH
-RAM adjustment      -1,250 DH
-Storage adjustment  -525 DH
-Adjusted price      7,725 DH  (as if 16 GB RAM + 512 GB SSD)
+RAM adjustment      -1,100 DH
+Storage adjustment  -951 DH
+Adjusted price      7,449 DH  (as if 16 GB RAM + 512 GB SSD)
 
 Match level         model+gpu+cpu (model+gpu+cpu: 6, gpu+cpu: 6, gpu+cpu family: 6)
-Used median         8,862 DH
-IQR range           8,650 to 9,056 DH
+Used median         8,624 DH
+IQR range           8,487 to 8,912 DH
 Compared ads        6 (2 shop, 4 private)
 New price           not on file for this model and GPU
 
@@ -142,12 +142,16 @@ An ad is never compared with itself or its own repost. The thresholds are in
 
 ## Your own data
 
-**Shop prices.** Replace the rows in these files, and use your own shop names (a name
-starting with `SAMPLE` triggers the caution line). Model, CPU and GPU must be spelled as
-the reports spell them.
+**Shop prices.** `data/reference/` holds prices read on 23 December 2026 from
+pcportable.ma, lestoreinformatique.ma, gamerstoremaroc.com and ultrapc.ma, with a link for
+each row. Only offers listed as in stock were kept. Second-hand laptops were left out, and
+so were those Le Store and Gamer Store do not describe as new. Each laptop row is one shop's
+offer for a model, CPU and GPU, with 16 GB of RAM where the shop had it. To update the
+files, replace the rows. Model, CPU and GPU must be spelled as the reports spell them. A
+shop name starting with `SAMPLE` makes reports print a caution line.
 
-- `data/reference/new_laptop_prices.csv`: `model,cpu,gpu,ram_gb,storage_gb,price_dh,shop,date`
-- `data/reference/ram_ssd_prices.csv`: `component,capacity_gb,price_dh,shop,date`
+- `data/reference/new_laptop_prices.csv`: `model,cpu,gpu,ram_gb,storage_gb,price_dh,shop,date,url`
+- `data/reference/ram_ssd_prices.csv`: `component,capacity_gb,price_dh,shop,date,url`
 
 **Labelled ads.** Create an empty label file from your saved pages, fill it in by hand,
 then score the extractors:
@@ -244,8 +248,10 @@ database. GitHub Actions runs all of them on every push.
   day, some of them posted much earlier.
 - **Asking prices, not sale prices.** Ads show what sellers hope for. Real sale prices are
   usually lower.
-- **Shop prices are invented samples.** Any verdict that uses them is only a demonstration.
-  Real local shop prices would include shop markup, so they are not manufacturer prices.
+- **New prices are rough.** Few offers stand behind each one, and the RAM and storage of the
+  shop's laptop are not adjusted for, so a model sold only with 32 GB looks dearer. Le Store
+  sells both new and second-hand laptops, and "new" is its own description.
+- **RAM and SSD prices are thin.** One or two offers per size, DDR4 and DDR5 mixed.
 - **Data collection.** Pages are saved by hand from a browser. Whether Avito's terms allow
   this use has not been confirmed. Check them before collecting more or publishing results.
 - **Too few ads.** The 14 pages hold 465 listings, of which 205 are used gaming laptops. Only

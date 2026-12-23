@@ -1,38 +1,86 @@
-model,cpu,gpu,ram_gb,storage_gb,price_dh,shop,date
-MSI Cyborg 15,Intel Core i7-13620H,RTX 3050,16,512,10800,SAMPLE shop A,2026-12-15
-MSI Cyborg 15,Intel Core i7-13620H,RTX 3050,16,512,10500,SAMPLE shop B,2026-12-18
-MSI Cyborg 15,Intel Core i7-13620H,RTX 4050,16,512,12500,SAMPLE shop A,2026-12-15
-MSI Cyborg 15,Intel Core i7-13620H,RTX 4050,16,512,12200,SAMPLE shop B,2026-12-18
-MSI Cyborg 15,Intel Core i7-13620H,RTX 4060,16,1024,14000,SAMPLE shop A,2026-12-15
-MSI Cyborg 15,Intel Core i7-13620H,RTX 4060,16,1024,13700,SAMPLE shop B,2026-12-18
-MSI Cyborg 15,Intel Core i5-13420H,RTX 5050,16,512,12200,SAMPLE shop A,2026-12-15
-MSI Cyborg 15,Intel Core i5-13420H,RTX 5050,16,512,12900,SAMPLE shop B,2026-12-18
-MSI Cyborg 15,Intel Core 7 240H,RTX 5060,16,1024,15500,SAMPLE shop A,2026-12-15
-MSI Cyborg 15,Intel Core 7 240H,RTX 5060,16,1024,16000,SAMPLE shop B,2026-12-18
-MSI Thin 15,Intel Core i7-13620H,RTX 2050,16,512,9900,SAMPLE shop A,2026-12-15
-MSI Thin 15,Intel Core i7-13620H,RTX 4050,16,1024,12000,SAMPLE shop A,2026-12-15
-MSI Thin 15,Intel Core i7-13620H,RTX 4050,16,1024,12400,SAMPLE shop B,2026-12-18
-MSI GF63 Thin,Intel Core i5-12450H,RTX 4060,16,512,12000,SAMPLE shop A,2026-12-15
-MSI Katana 15 HX,Intel Core i7-14650HX,RTX 5060,16,1024,16500,SAMPLE shop A,2026-12-15
-MSI Katana 15 HX,Intel Core i7-14650HX,RTX 5060,16,1024,16900,SAMPLE shop B,2026-12-18
-MSI Katana 15 HX,Intel Core i7-14650HX,RTX 5070,16,512,17500,SAMPLE shop A,2026-12-15
-MSI Katana 15 HX,Intel Core i7-14650HX,RTX 5070,16,512,18200,SAMPLE shop B,2026-12-18
-MSI Crosshair A16 HX,AMD Ryzen 9 7945HX,RTX 5070,16,1024,18500,SAMPLE shop A,2026-12-15
-HP Victus 15,Intel Core i5-13420H,RTX 3050,16,512,9200,SAMPLE shop A,2026-12-15
-HP Victus 15,Intel Core i5-13420H,RTX 3050,16,512,8900,SAMPLE shop B,2026-12-18
-HP Victus 15,AMD Ryzen 7 7445HS,RTX 4050,16,512,12800,SAMPLE shop A,2026-12-15
-HP Victus 15,Intel Core i7-13620H,RTX 5060,16,512,16500,SAMPLE shop A,2026-12-15
-HP Victus 16,AMD Ryzen 7 7840HS,RTX 4070,16,1024,14700,SAMPLE shop A,2026-12-15
-HP Victus 16,AMD Ryzen 7 7840HS,RTX 4070,16,1024,15000,SAMPLE shop B,2026-12-18
-Acer Nitro V 15,Intel Core i5-13420H,RTX 5050,16,512,10200,SAMPLE shop A,2026-12-15
-Acer Nitro V 15,Intel Core i5-13420H,RTX 5050,16,512,9900,SAMPLE shop B,2026-12-18
-Acer Nitro V 15,AMD Ryzen 7 7735HS,RTX 4050,16,1024,11500,SAMPLE shop A,2026-12-15
-Lenovo LOQ 15,Intel Core i5-12450HX,RTX 3050,16,512,8900,SAMPLE shop A,2026-12-15
-Lenovo LOQ 15,Intel Core i5-12450HX,RTX 3050,16,512,9400,SAMPLE shop B,2026-12-18
-Lenovo LOQ 15,Intel Core i7-13650HX,RTX 4060,16,512,14500,SAMPLE shop A,2026-12-15
-ASUS TUF Gaming F16,Intel Core i7-14650HX,RTX 5060,32,1024,17000,SAMPLE shop A,2026-12-15
-ASUS TUF Gaming A15,AMD Ryzen 7 7735HS,RTX 4060,16,512,13500,SAMPLE shop A,2026-12-15
-ASUS TUF Gaming A15,AMD Ryzen 7 7735HS,RTX 4060,16,512,13900,SAMPLE shop B,2026-12-18
-Gigabyte Gaming A16,Intel Core i7-13620H,RTX 5050,16,512,12500,SAMPLE shop A,2026-12-15
-Gigabyte Gaming A16,Intel Core i7-13620H,RTX 5050,16,512,13200,SAMPLE shop B,2026-12-18
-Gigabyte Gaming A16,Intel Core i7-13620H,RTX 5070,16,1024,17200,SAMPLE shop A,2026-12-15
+model,cpu,gpu,ram_gb,storage_gb,price_dh,shop,date,url
+ASUS Gaming V16,Intel Core 5 210H,RTX 3050,16,512,8500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/asus-gaming-v16-v3607v-core-5-14th-rtx-3050-6g
+ASUS ROG Strix G16,Intel Core i5-13450HX,RTX 4060,16,512,12000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/asus-rog-strix-g16-g614jv-i5-13th-rtx-4060-8g
+ASUS ROG Strix G16,Intel Core i9-14900HX,RTX 4070,16,512,15500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/asus-rog-strix-g16-i9-14th-rtx™-4070-8g
+ASUS ROG Strix G16,AMD Ryzen 9 8940HX,RTX 5060,16,512,15500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/asus-rog-strix-g16-g614pm-ryzen™-9-8940hx-rtx™-5060-8g
+ASUS ROG Strix G17,AMD Ryzen 9 7845HX,RTX 4070,32,1024,16500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/asus-rog-strix-17-g713pi-ryzen-9-7845hx-rtx-4070-8g
+ASUS ROG Zephyrus G16,Intel Core i7-13620H,RTX 4070,16,1024,14000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/asus-rog-zephyrus-g16-i7-13th-rtx-4070-8g
+ASUS TUF Gaming A14,AMD Ryzen AI 7 350,RTX 5060,16,1024,13500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/asus-tuf-gaming-a14-ryzen™-ai-7-350-rtx-5060-8g
+ASUS TUF Gaming A15,AMD Ryzen 5 7535HS,RTX 2050,,512,8200,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/asus-tuf-a15-ryzen-5-7535hs-rtx-2050-4g
+ASUS TUF Gaming A15,AMD Ryzen 7 7435HS,RTX 2050,16,512,8200,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/asus-tuf-gaming-a15-ryzen-7-7435hs-rtx-2050-4g
+ASUS TUF Gaming A15,AMD Ryzen 5 7535HS,RTX 3050,16,512,8500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/asus-tuf-a15-tuf506ncr-ryzen-5-7535hs-rtx-3050-4g-1
+ASUS TUF Gaming A15,AMD Ryzen 7 7435HS,RTX 4060,16,512,11000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/asus-tuf-gaming-a15-tuf507nv-ryzen™-7-7435hs-rtx-4060-8g
+ASUS TUF Gaming A16,AMD Ryzen AI 7 260,RTX 5060,16,512,13500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/asus-tuf-gaming-a16-tuf608um-ryzen™-ai-7-260-rtx™-5060-8g
+ASUS TUF Gaming A17,AMD Ryzen 7 7435HS,RTX 4050,16,512,10500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/asus-tuf-gaming-a17-fa707-ryzen-7-7435hs-rtx-4050-6g
+ASUS TUF Gaming A17,AMD Ryzen 5 7535HS,RTX 4060,32,512,11000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/asus-tuf-gaming-a17-ryzen-5-7535hs-rtx-4060-8g
+ASUS TUF Gaming F15,Intel Core i7-13620H,RTX 4060,16,1024,11000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/asus-tuf-gaming-f15-i7-13th-rtx-4060-8g-1
+ASUS Vivobook 15,Intel Core i7-1165G7,MX330,8,512,8800,pcportable.ma,2026-12-23,https://pcportable.ma/product/asus-vivobook-s14-s413ep-core-i7-1165g7-geforce-mx330-2gb-8-go-512-go-ssd-90nb0s3f-m04270/
+ASUS Vivobook Pro 16,Intel Core i7-12650H,RTX 3050,,512,8500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/asus-vivobook-pro-16-oled-i7-12th-rtx-3050-4g
+Acer Nitro V 16,AMD Ryzen AI 7 260,RTX 5060,16,512,13500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/acer-acer-nitro-v16-anv16-42-ryzen-ai-7-260-rtx-5060-8g
+Acer Predator Helios 16,Intel Core Ultra 9 275HX,RTX 5070 Ti,32,1024,21000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/acer-predator-helios-16-ai-ultra-9-275hx-rtx™-5070ti-12g
+Acer Predator Helios Neo 16,Intel Core i9-13900HX,RTX 4070,16,1024,15000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/acer-predator-helios-neo-16-i9-13th-rtx-4070-8g
+Acer Predator Helios Neo 16 AI,Intel Core Ultra 9 275HX,RTX 5070,32,1024,17000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/acer-predator-helios-neo-16-ai-ultra-9-275hx-rtx-5070-8g
+Acer Predator Helios Neo 16 AI,Intel Core Ultra 9 275HX,RTX 5070,32,1024,22900,pcportable.ma,2026-12-23,https://pcportable.ma/product/acer-predator-helios-neo-16-ai-phn16-73-ultra-9-275hx-rtx-5070-32gb-1tb-240hz/
+Acer Predator Helios Neo 18,Intel Core i9-14900HX,RTX 4060,32,1024,14000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/acer-predator-helios-neo-18-phn18-i9-14th-rtx™-4060-8g
+Alienware 16,Intel Core 7 240H,RTX 5060,32,1024,15000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/alienware-16-aurora-core™-7-240h-rtx™-5060-8g
+Alienware M16,Intel Core Ultra 9 185H,RTX 4070,32,1024,16500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/alienware-m16-r2-ultra-9-185h-rtx™-4070-8g
+Gigabyte Aero X16,AMD Ryzen AI 7 350,RTX 5060,16,1024,13500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/gigabyte-aero-x16-copilot-pc-ryzen™-ai-7-rtx-5060-8g
+Gigabyte Aero X16,AMD Ryzen AI 7 350,RTX 5070,16,1024,15500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/gigabyte-aero-x16-copilot-pc-ryzen™-ai-7-rtx-5070-8g
+Gigabyte Gaming A16,Intel Core i7-13620H,RTX 5050,16,512,13699,gamerstoremaroc.com,2026-12-23,https://gamerstoremaroc.com/p/gigabyte-gaming-a16-cth-i3fr893ss-i7-13620h-rtx-5050-ddr5-16gb-fhd-165hz-16
+HP Omen 16,AMD Ryzen 7 6800H,RTX 3060,16,512,8500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/hp-omen-16-ryzen™-7-6800h-rtx™-3060-6g
+HP Omen 16,AMD Ryzen 7 7840HS,RTX 4060,16,512,10500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/hp-omen-16-ryzen-7-7840hs-rtx-4060
+HP Omen 16,Intel Core i7-14700HX,RTX 4070,16,1024,15000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/hp-omen-16-i7-14th-rtx-4070™-8g
+HP Omen 16,Intel Core i9-13900HX,RTX 4070,32,1024,15000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/hp-omen-16-i9-13th-rtx-4070-8g
+HP Omen 16,Intel Core Ultra 7 255H,RTX 5050,16,1024,23200,pcportable.ma,2026-12-23,https://pcportable.ma/product/hp-omen-16-am0072nf-core-ultra-7-255h-rtx-5050-8gb-16-go-1-to-ssd-c9ml1ea/
+HP Omen 16,Intel Core Ultra 5 225H,RTX 5060,16,512,20390,pcportable.ma,2026-12-23,https://pcportable.ma/product/hp-omen-16-am0071nf-core-ultra-5-225h-rtx-5060-8gb-16-go-512-go-ssd-c9ml0ea/
+HP Omen 16,AMD Ryzen AI 7 350,RTX 5070,16,512,15500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/hp-omen-16-ryzen™-ai-7-350-rtx™-5070-8g-2-5k
+HP Omen 16,Intel Core i9-14900HX,RTX 5070,16,2048,29590,pcportable.ma,2026-12-23,https://pcportable.ma/product/hp-omen-16-am0086nf-core-i9-14900hx-rtx-5070-8gb-16-go-2-to-ssd-d01jwea/
+HP Omen 17,AMD Ryzen 9 8945HS,RTX 4060,32,1024,12500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/hp-omen-17-ryzen™-9-8945hs-rtx™-4060-8g
+HP Omen 17,AMD Ryzen AI 7 350,RTX 5060,16,1024,23500,pcportable.ma,2026-12-23,https://pcportable.ma/product/hp-omen-17-db1042nf-ryzen-ai-7-350-rtx-5060-8gb-16-go-1-to-ssd-ca0p9ea/
+HP Omen 17,AMD Ryzen AI 9 365,RTX 5060,16,1024,23200,pcportable.ma,2026-12-23,https://pcportable.ma/product/hp-omen-17-db1028nf-ryzen-ai-9-365-rtx-5060-8gb-16-go-1-to-ssd-c56z2ea/
+HP Omen 17,AMD Ryzen AI 9 365,RTX 5070,32,1024,17500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/hp-omen-17-db1000nf-ryzen™-ai-9-365-rtx™-5070-8g
+HP Omen Max 16,Intel Core Ultra 7 255HX,RTX 5070,32,1024,18500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/hp-omen-max-16-ultra-7-255hx-rtx™-5070-8g-oled
+HP Victus 15,AMD Ryzen 5 8645HS,RTX 4050,16,1024,14190,pcportable.ma,2026-12-23,https://pcportable.ma/product/hp-victus-15-fb3017nk-ryzen-5-8645hs-rtx-4050-6gb-16-go-1-to-ssd-cc9x3ea/
+HP Victus 15,AMD Ryzen 7 8845HS,RTX 4050,16,1024,15990,pcportable.ma,2026-12-23,https://pcportable.ma/product/hp-victus-15-fb3016nk-ryzen-7-8845hs-rtx-4050-6gb-16-go-1-to-ssd-cc9x2ea/
+HP Victus 15,Intel Core i5-14450HX,RTX 4050,16,1024,15490,pcportable.ma,2026-12-23,https://pcportable.ma/product/hp-victus-15-fa2042nk-core-i5-14450hx-rtx-4050-6gb-16-go-1-to-ssd-cc9x1ea/
+HP Victus 15,Intel Core i7-14650HX,RTX 4050,16,1024,17990,pcportable.ma,2026-12-23,https://pcportable.ma/product/hp-victus-15-fa2030nk-core-i7-14650hx-rtx-4050-6gb-16-go-1-to-ssd-c9md3ea/
+HP Victus 15,Intel Core i5-13420H,RTX 5050,16,512,16590,pcportable.ma,2026-12-23,https://pcportable.ma/product/hp-victus-15-fa2015nk-core-i5-13420h-rtx-5050-8gb-16-go-512-go-ssd-bu7d2ea/
+HP Victus 16,AMD Ryzen 5 7640HS,RTX 4050,16,512,14690,pcportable.ma,2026-12-23,https://pcportable.ma/product/hp-victus-16-s0001nk-ryzen-5-7640hs-rtx-4050-6gb-16-go-512-go-ssd-845n7ea/
+HP Victus 16,AMD Ryzen 5 8645HS,RTX 4050,16,512,14190,pcportable.ma,2026-12-23,https://pcportable.ma/product/hp-victus-16-e1024nk-ryzen-5-8645hs-rtx-4050-6gb-16-go-512-go-ssd-c24trea/
+Lenovo LOQ 15,AMD Ryzen 7 7735HS,RTX 3050,16,512,9499,gamerstoremaroc.com,2026-12-23,https://gamerstoremaroc.com/p/lenovo-loq-15arp10e-15arp10e-7-7735hs-rtx-3050-ddr5-16gb-full-hd-1920x1080-144hz-15-6
+Lenovo LOQ 15,Intel Core i5-13450HX,RTX 3050,16,512,12990,pcportable.ma,2026-12-23,https://pcportable.ma/product/lenovo-loq-15irx9-core-i5-13450hx-rtx-3050-6gb-16-go-512-go-ssd-83dv01brfe/
+Lenovo LOQ 15,Intel Core i7-13650HX,RTX 3050,24,512,16990,pcportable.ma,2026-12-23,https://pcportable.ma/product/lenovo-loq-15irx9-core-i7-13650hx-rtx-3050-6gb-24-go-512-go-ssd-83dv0195fe/
+Lenovo LOQ 15,Intel Core i5-12450HX,RTX 4050,24,512,10000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/lenovo-loq-15iax9-i5-12th-rtx-4050-6g-1
+Lenovo LOQ 15,Intel Core i7-13650HX,RTX 4060,16,1024,11000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/lenovo-loq-15irx9-i7-13th-rtx-4060-8g
+Lenovo LOQ 15,AMD Ryzen 7 250,RTX 5060,16,512,16900,pcportable.ma,2026-12-23,https://pcportable.ma/product/lenovo-loq-15ahp11-ryzen-7-250-rtx-5060-8gb-16gb-512gb-165hz/
+Lenovo LOQ 15,AMD Ryzen AI 7 250,RTX 5060,32,1024,14000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/lenovo-loq-15ahp10-ryzen™-ai-7-250-rtx-5060-8g
+Lenovo LOQ 15,Intel Core i5-13450HX,RTX 5060,16,512,13500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/lenovo-loq-15irx10-i5-13th-rtx-5060-8g
+Lenovo LOQ 15,Intel Core i7-13650HX,RTX 5060,16,512,14000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/lenovo-loq-15irx10-i5-13th-rtx-5060-8g-1
+Lenovo LOQ 15,Intel Core i7-13650HX,RTX 5070,32,1024,14500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/lenovo-loq-15irx10-i7-13th-rtx-5070-8g
+Lenovo Legion 5,AMD Ryzen 7 250,RTX 5060,32,512,18899,gamerstoremaroc.com,2026-12-23,https://gamerstoremaroc.com/p/lenovo-legion-5-15ahp11-oled-legion-5-15ahp11-7-250-rtx-5060-ddr5-32gb-2k-2560x1440-165hz-15-3
+Lenovo Legion 5,Intel Core i7-13650HX,RTX 5060,32,1024,16000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/lenovo-legion-5-15irx10-i7-13th-rtx-5060-8g-oled
+Lenovo Legion 5,AMD Ryzen 7 250,RTX 5070,32,512,22899,gamerstoremaroc.com,2026-12-23,https://gamerstoremaroc.com/p/lenovo-legion-5-15ahp11-oled-15ahp11-7-250-rtx-5070-ddr5-32gb-wqxga-oled-165hz-15-3
+Lenovo Legion 5,Intel Core Ultra 7 255HX,RTX 5070,32,1024,23799,gamerstoremaroc.com,2026-12-23,https://gamerstoremaroc.com/p/lenovo-legion-5-15iax10-oled-ultra-7-255hx-rtx-5070-ddr5-32gb-wqxga-oled-165hz-15-6
+Lenovo Legion 5,Intel Core i7-13650HX,RTX 5070,32,512,16500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/lenovo-legion-5-15irx10-i7-13th-rtx-5070-8g
+Lenovo Legion Pro 5,AMD Ryzen 7 7745HX,RTX 4060,16,512,13000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/lenovo-legion-pro-5-16arx8-ryzen™-7-7745hx-rtx-4060-8g
+Lenovo Legion Pro 5,AMD Ryzen 7 7745HX,RTX 4070,16,1024,15000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/lenovo-legion-pro-5-16arx8-ryzen™-7-7745hx-rtx-4070-8g
+Lenovo Legion Slim 5,AMD Ryzen 7 7435HS,RTX 4070,16,512,14000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/lenovo-legion-slim-5-16arp9-ryzen-7-7435hs-rtx-4070-8g
+MSI Crosshair 16 HX,Intel Core i7-14650HX,RTX 5070,32,1024,21900,pcportable.ma,2026-12-23,https://pcportable.ma/product/msi-crosshair-16-hx-e14wgk-i7-14650hx-rtx-5070-32gb-1tb-qhd-240hz/
+MSI Cyborg 15,Intel Core Ultra 7 155H,RTX 4060,,1024,12000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/msi-cyborg-15-ai-a1vfk-ultra-7-155h-rtx-4060-8g
+MSI Cyborg 15,Intel Core i7-13620H,RTX 4060,,512,11500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/msi-cyborg-15-a13vfk-i7-13th-rtx-4060-8g
+MSI Cyborg 15,Intel Core 5 210H,RTX 5060,32,512,12000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/msi-cyborg-15-b2rwfkg-core™-5-210h-rtx™-5060-8g
+MSI Cyborg 15,Intel Core 7 240H,RTX 5060,32,,13000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/msi-cyborg-15-b2rwfkg-core™-7-240h-rtx™-5060-8g
+MSI Cyborg 15,Intel Core 7 240H,RTX 5060,16,1024,14899,pcportable.ma,2026-12-23,https://pcportable.ma/product/msi-cyborg-15-b2rwekg-096xma-core-7-240h-rtx-5060-8gb-16-go-1-to-ssd-4711377370363/
+MSI Cyborg 15,Intel Core i7-13620H,RTX 5060,16,512,12500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/msi-cyborg-15-b13wfkg-i7-13th-rtx™-5060-8g
+MSI Cyborg 15,Intel Core 7 240H,RTX 5070,16,512,19499,pcportable.ma,2026-12-23,https://pcportable.ma/product/msi-cyborg-15-max-c2wg-426ma-core-7-240h-rtx-5070/
+MSI GF63 Thin,Intel Core i5-12450H,RTX 2050,16,512,7499,gamerstoremaroc.com,2026-12-23,https://gamerstoremaroc.com/p/msi-thin-gf63-12ucx-12ucx-1011-0016r8-i5-12450h-rtx-2050-ddr4-16gb-full-hd-1920x1080-144hz-15-6
+MSI Katana 15 HX,Intel Core i7-14650HX,RTX 5070,16,512,14500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/msi-katana-15-hx-i7-14th-rtx-5070-8g
+MSI Katana 15 HX,Intel Core i7-14650HX,RTX 5070,16,1024,16499,pcportable.ma,2026-12-23,https://pcportable.ma/product/msi-katana-15-hx-b14wgk-i7-14650hx-rtx-5070/
+MSI Katana 17,Intel Core i7-13620H,RTX 4060,16,1024,11500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/msi-katana-17-b13vfk-i7-13th-rtx-4060-8g
+MSI Pulse 15,Intel Core i7-13620H,RTX 4070,,512,14000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/msi-pulse-15-b13vgk-i7-13th-rtx-4070-8g
+MSI Pulse 16 AI,Intel Core Ultra 7 155H,RTX 4070,,512,14500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/msi-pulse-16-ai-c1vgkg-ultra-7-155h-rtx-4070-8g
+MSI Stealth 17 Studio,Intel Core i7-13700H,RTX 4090,32,1024,33900,pcportable.ma,2026-12-23,https://pcportable.ma/product/msi-stealth-17-studio-a13vi-i7-13700h-rtx-4090-16gb-32gb-1tb-4k-144hz/
+MSI Thin 15,Intel Core i5-12450H,RTX 4050,16,512,8700,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/msi-thin-15-b12uc-i5-12th-rtx-4050-6g
+MSI Vector 16 HX,Intel Core i9-14900HX,RTX 4090,32,1024,21000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/msi-vector-16-hx-a14vig-i9-14th-rtx™-4090-16g
+MSI Vector GP76,Intel Core i7-11800H,RTX 3080,32,4096,13500,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/msi-gp76-leopard-11uh-i7-11th-rtx-3080-4tb
+Razer Blade 15,Intel Core i7-11800H,RTX 3080,32,1024,12000,lestoreinformatique.ma,2026-12-23,https://lestoreinformatique.ma/products/razer-blade-15-advanced-model-i7-11th-rtx-3080-8g
