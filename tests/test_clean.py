@@ -121,12 +121,13 @@ def test_an_old_copy_does_not_outlive_a_change_to_the_ad(settings: Settings) -> 
 
 def test_the_copy_that_is_kept_does_not_depend_on_reading_order(settings: Settings) -> None:
     copies = [
-        make_ad("HP Victus 15 RTX 4050", text, price)
+        make_ad("HP Victus 15 RTX 4050", text, price, condition=condition)
         for text in ("i5-12450H", "i5-13420H", "i7-13620H")
         for price in (8000, 7500, None)
+        for condition in ("Bon", "Très bon")
     ]
-    kept = {clean_ads(order, settings).accepted[0].specs.cpu for order in (copies, copies[::-1], copies[4:] + copies[:4])}
-    assert len(kept) == 1
+    orders = (copies, copies[::-1], copies[4:] + copies[:4])
+    assert len({clean_ads(order, settings).accepted[0].specs for order in orders}) == 1
     assert clean_ads(copies, settings).accepted[0].price == 7500
 
 

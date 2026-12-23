@@ -152,6 +152,7 @@ def test_the_kept_copy_matches_python_whatever_the_loading_order(
 ) -> None:
     versions: list[dict[str, Any]] = [
         {"price": 8000}, {"price": 7500}, {"price": 7500, "title": "MSI Katana 15 i7"}, {"price": 9000, "day": 1},
+        {"price": 7500, "condition": "Bon"}, {"price": 7500, "city": "Fès"},
     ]  # fmt: skip
     for changes in (versions, [*versions, {"price": 1, "day": 20}]):  # the seller typed 1 DH in the end
         pages = []
@@ -165,8 +166,8 @@ def test_the_kept_copy_matches_python_whatever_the_loading_order(
             for path in order:
                 ingest_file(connection, path)
             refresh(connection, parts, settings)
-            assert rows(connection, "SELECT price, title FROM clean_ads") == [
-                (ad.price, ad.title) for ad in expected.accepted
+            assert rows(connection, "SELECT price, title, city, condition FROM clean_ads") == [
+                (ad.price, ad.title, ad.city, ad.specs.condition) for ad in expected.accepted
             ]
 
 

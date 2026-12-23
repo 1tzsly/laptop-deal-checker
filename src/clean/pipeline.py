@@ -7,6 +7,7 @@ import re
 from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from typing import Any
 
 from src.clean.filters import reject_after_specs, reject_before_specs
 from src.config import Settings
@@ -94,11 +95,12 @@ def clean_ads(ads: Iterable[RawAd], settings: Settings) -> CleanResult:
 
 
 def _latest_copies(ads: Iterable[RawAd]) -> tuple[list[RawAd], list[RawAd]]:
-    """One copy of each listing id: latest date, then lowest price, then text."""
+    """One copy of each listing id: latest date, then lowest price, then the other fields."""
 
-    def rank(ad: RawAd) -> tuple[str, float, str, str]:
+    def rank(ad: RawAd) -> tuple[Any, ...]:
         price = float("inf") if ad.price is None else ad.price
-        return (sort_date(ad.date), -price, ad.title, ad.description)
+        rest = (ad.title, ad.description, ad.condition, ad.city, str(ad.seller_type))
+        return (sort_date(ad.date), -price, *rest)
 
     return _first_of_each(sorted(ads, key=rank, reverse=True), lambda ad: ad.id)
 

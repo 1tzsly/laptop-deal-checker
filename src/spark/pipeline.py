@@ -72,9 +72,10 @@ def clean_frames(
 
 
 def _newest_copy() -> list[Column]:
-    """Latest date, then lowest price, then text: the order used by the Python version."""
+    """Latest date, then lowest price, then the other fields: the order of _latest_copies()."""
     exact_date = F.when(F.col("date").rlike("^[0-9]{4}"), F.col("date")).otherwise("")
-    return [F.desc(exact_date), F.asc_nulls_last("price"), F.desc("title"), F.desc("description")]
+    rest = ("title", "description", "condition", "city", "seller_type")
+    return [F.desc(exact_date), F.asc_nulls_last("price"), *map(F.desc, rest)]
 
 
 def _keep_first(frame: DataFrame, key: str, order: list[Column]) -> tuple[DataFrame, DataFrame]:
