@@ -1,0 +1,4 @@
+# Adds Spark (needs Java 17 or 21) and the PostgreSQL driver used by the tests.
+-r requirements-dev.txt
+pyspark==4.0.1
+psycopg[binary]>=3.2,<4
