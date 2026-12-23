@@ -221,3 +221,29 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Project privacy rules -------------------------------------------------
+# Saved marketplace pages and anything derived from them contain seller data.
+# Only the synthetic pages written for the tests may ever be committed.
+*.html
+*.htm
+*.mhtml
+!tests/fixtures/synthetic_*.html
+data/raw/*
+!data/raw/.gitkeep
+data/processed/
+data/dumps/
+data/labeled/*
+!data/labeled/sample_labeled.json
+*.dump
+*.sql.gz
+*.jsonl
+*.parquet
+
+# Local overrides and runtime state
+.env
+airflow/logs/
+airflow/plugins/
+spark-warehouse/
+metastore_db/
+derby.log
