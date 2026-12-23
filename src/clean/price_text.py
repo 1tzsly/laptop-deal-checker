@@ -13,14 +13,18 @@ from src.extract.resolve import Extraction
 from src.models import UNKNOWN
 from src.normalize import fold
 
-_AMOUNT = r"(\d{1,3}(?:[ .,]\d{3})+|\d{3,6})(?:[.,]00)?"
+_AMOUNT = r"(\d{1,3}(?:[ .,]\d{3})+|\d{3,6})(?!\d)(?:[.,]00)?"
 _CURRENCY = r"(?:dhs?|mad|dirhams?)\b"
-_LABELLED = re.compile(rf"\bprix\b[^\d\n]{{0,25}}{_AMOUNT}(?! ?(?:€|euros?|\$))(?: ?{_CURRENCY})?")
+# "Meilleur prix PC gamer RTX 4060": the number is a part number, not an amount.
+_CHIP = r"(?:rtx|gtx|rx|mx|geforce|nvidia|radeon|ryzen|core|i[3579]\b)"
+_NOT_DIRHAMS = r"(?! ?(?:€|euros?|\$|go\b|gb\b|to\b|tb\b|hz\b|ssd\b|ram\b))"
+_LABELLED = re.compile(rf"\bprix\b(?:(?!{_CHIP})[^\d\n]){{0,25}}{_AMOUNT}{_NOT_DIRHAMS}(?: ?{_CURRENCY})?")
 _WITH_CURRENCY = re.compile(rf"(?<![\d.,]){_AMOUNT} ?{_CURRENCY}")
 # The words just before or after an amount that make it something else.
 _NOT_PRICE_BEFORE = re.compile(
     r"(?:echange|reprise|troc|\+|plus|au lieu de|avant|ancien|reduction(?: de)?|remise(?: de)?|"
-    r"livraison|a partir de|commande\w*|neuf a|achete a|valeur|supplement|avance(?: de)?)[^\d\n.;]{0,30}$"
+    r"livraison|a partir de|commande\w*|neuf a|achete a|valeur|supplement|avance(?: de)?|"
+    r"prix (?:du |en |a |de )?(?:neuf|d'achat|achat|d'origine|magasin|boutique|marche|officiel))[^\d\n.;]{0,30}$"
 )
 _NOT_PRICE_AFTER = re.compile(
     r"^ ?(?:/|par|le|chaque) ?mois|^ ?(?:de )?(?:reduction|remise|de plus|de difference|livraison)"

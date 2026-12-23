@@ -161,6 +161,17 @@ def test_one_shop_text_under_several_laptops_is_not_a_repost(settings: Settings)
         ("900 DH par mois", "unknown"),
         ("RTX 4060 16 Go 512 Go", "unknown"),
         ("7000 DH ou 8000 DH", "unknown"),
+        ("Meilleur prix PC gamer RTX 4060 16 Go RAM 9500 DH", 9500),
+        ("Prix choc RTX 3050 6500 DH", 6500),
+        ("Prix i5 12450H 7000 DH", 7000),
+        ("Prix HP Victus 15 512 Go 9000 DH", 9000),
+        ("Meilleur prix PC gamer RTX 4060", "unknown"),
+        ("Prix neuf : 15000 DH, je le vends à 9000 DH", 9000),
+        ("Prix d'achat 14 000 DH\nVendu 9 000 DH", 9000),
+        ("Prix en magasin 15 000 DH, je vends 9 500 DH", 9500),
+        ("Prix 9500 DH (neuf 14000 DH)", 9500),
+        ("Prix d'achat 14 000 DH", "unknown"),
+        ("Prix pour ce PC neuf 9500 DH", 9500),
     ],
 )
 def test_asking_price_in_text(text: str, expected: object) -> None:
