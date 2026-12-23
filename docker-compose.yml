@@ -1,0 +1,48 @@
+# PostgreSQL + Airflow for local use. Start with: docker compose up -d
+# Airflow UI: http://localhost:8080 (user "admin", password: see README)
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tracker
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env first}
+      POSTGRES_DB: tracker
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/create-airflow-db.sql:/docker-entrypoint-initdb.d/10-airflow.sql:ro
+      - ./src/db/schema.sql:/docker-entrypoint-initdb.d/20-tracker.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tracker -d airflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  airflow:
+    image: apache/airflow:3.4.1-python3.12
+    command: standalone
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://tracker:${POSTGRES_PASSWORD}@postgres:5432/airflow
+      TRACKER_DATABASE_URL: postgresql://tracker:${POSTGRES_PASSWORD}@postgres:5432/tracker
+      TRACKER_RAW_DIR: /opt/tracker/data/raw
+      PYTHONPATH: /opt/tracker
+    ports:
+      - "127.0.0.1:${AIRFLOW_PORT:-8080}:8080"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags:ro
+      - ./src:/opt/tracker/src:ro
+      - ./config:/opt/tracker/config:ro
+      - ./data/reference:/opt/tracker/data/reference:ro
+      - ./data/raw:/opt/tracker/data/raw:ro
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

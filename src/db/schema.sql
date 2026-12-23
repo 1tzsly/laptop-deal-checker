@@ -1,0 +1,63 @@
+-- Applied by src/db/repository.py before every load, so it must stay idempotent.
+
+-- One row per saved page already loaded, recognised by its content.
+CREATE TABLE IF NOT EXISTS ingested_files (
+    sha256      TEXT PRIMARY KEY,
+    file_name   TEXT NOT NULL,
+    ad_count    INTEGER NOT NULL,
+    ingested_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- The latest version of each ad, limited to non-identifying fields.
+CREATE TABLE IF NOT EXISTS raw_ads (
+    id               TEXT PRIMARY KEY,
+    title            TEXT NOT NULL,
+    description      TEXT NOT NULL,
+    price            INTEGER,
+    city             TEXT NOT NULL,
+    date             TEXT NOT NULL,
+    condition        TEXT NOT NULL,
+    seller_type      TEXT NOT NULL CHECK (seller_type IN ('shop', 'private', 'unknown')),
+    rejection_reason TEXT,  -- NULL when the ad is in clean_ads
+    ingested_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Accepted gaming laptops. Unknown text specs hold 'unknown', unknown numbers NULL.
+CREATE TABLE IF NOT EXISTS clean_ads (
+    id                TEXT PRIMARY KEY REFERENCES raw_ads (id) ON DELETE CASCADE,
+    title             TEXT NOT NULL,
+    price             INTEGER NOT NULL,
+    adjusted_price    INTEGER NOT NULL,
+    city              TEXT NOT NULL,
+    date              TEXT NOT NULL,
+    seller_type       TEXT NOT NULL,
+    brand             TEXT NOT NULL,
+    model             TEXT NOT NULL,
+    cpu               TEXT NOT NULL,
+    gpu               TEXT NOT NULL,
+    gpu_wattage       INTEGER,
+    ram_gb            INTEGER,
+    storage_gb        INTEGER,
+    storage_type      TEXT NOT NULL,
+    screen_size       DOUBLE PRECISION,
+    screen_resolution TEXT NOT NULL,
+    screen_hz         INTEGER,
+    condition         TEXT NOT NULL,
+    conflicts         TEXT[] NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS price_stats (
+    match_level    TEXT NOT NULL,
+    model          TEXT NOT NULL,  -- '' at the gpu+cpu level
+    gpu            TEXT NOT NULL,
+    cpu            TEXT NOT NULL,
+    condition_band TEXT NOT NULL,  -- '' at the gpu+cpu level
+    ad_count       INTEGER NOT NULL,
+    q1             DOUBLE PRECISION NOT NULL,
+    median         DOUBLE PRECISION NOT NULL,
+    q3             DOUBLE PRECISION NOT NULL,
+    shop_count     INTEGER NOT NULL,
+    private_count  INTEGER NOT NULL,
+    computed_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (match_level, model, gpu, cpu, condition_band)
+);
