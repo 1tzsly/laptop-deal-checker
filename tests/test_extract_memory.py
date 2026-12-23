@@ -41,6 +41,7 @@ from src.extract.capacity import extract_ram, extract_storage
         ("8/16 Go RAM", "unknown"),  # a choice of two sizes
         ("Asus TUF, RAM 8/16 Go", "unknown"),
         ("GTX 1650 RAM 8+8 Go", 16),
+        ("RTX3050 8+8 Go ram 512", 16),
         ("RAM (8+8 Go)", 16),
         ("RAM 16 Go + 4 Go VRAM", 16),
         ("RAM 16 Go + 4 Go carte graphique", 16),

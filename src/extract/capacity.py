@@ -57,7 +57,7 @@ _BREAKDOWN = re.compile(
 # "RAM 8+8 Go" is two sticks. "RTX 4060 8 Go + 8 Go RAM" is video memory, then RAM.
 _TWO_STICKS = re.compile(
     rf"(?:(?P<gpu>\b(?:rtx|gtx|rx|mx) ?\d{{3,4}}(?:(?!{_RAM_WORD})[^\d\n]){{0,12}})|(?P<label>(?<![a-z]){_RAM_WORD}\b[^\d\n;,]{{0,12}}))?"
-    rf"{_START}(?P<first>\d{{1,2}}) ?(?:{_G})? ?\+ ?(?P<second>\d{{1,2}}) ?{_G}"
+    rf"{_START}(?P<first>\d{{1,2}}) ?(?P<unit>{_G})? ?\+ ?(?P<second>\d{{1,2}}) ?{_G}"
     r"(?! ?(?:de )?(?:v ?ram|gddr|dedie|video|memoire (?:video|graphi)|graphi|carte|gpu|rtx|gtx|rx|nvidia|geforce|radeon))"
 )
 # "1 To + 1 To", "SSD 1 To + SSD 1 To", but not "1 To + 1 To HDD"
@@ -154,9 +154,10 @@ def _sticks_total(match: re.Match[str]) -> str:
     total = int(match["first"]) + int(match["second"])
     # Two different sizes with no "RAM" before them may be video memory and RAM.
     two_sticks = match["label"] or match["first"] == match["second"]
-    if match["gpu"] or not two_sticks or total not in _RAM_SIZES:
+    video_memory_first = match["gpu"] and match["unit"]
+    if video_memory_first or not two_sticks or total not in _RAM_SIZES:
         return match[0]
-    return f"{match['label'] or ''}{total} go"
+    return f"{match['gpu'] or match['label'] or ''}{total} go"
 
 
 def read_capacities(text: str) -> Capacities:
