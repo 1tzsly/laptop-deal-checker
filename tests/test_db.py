@@ -160,3 +160,20 @@ def test_no_seller_identity_is_stored(connection: Any, folder: Path) -> None:
     stored = str(rows(connection, "SELECT * FROM raw_ads"))
     assert SELLER_NAME not in stored
     assert FAKE_PHONE not in stored
+
+
+def test_price_history_keeps_each_day(
+    connection: Any, tmp_path: Path, parts: PartsPriceTable, settings: Settings
+) -> None:
+    first, second = tmp_path / "first.html", tmp_path / "second.html"
+    first.write_text(page(next_data([KATANAS[0] | {"price": 9000, "day": 2}])), encoding="utf-8")
+    second.write_text(page(next_data([KATANAS[0] | {"price": 8000, "day": 20}])), encoding="utf-8")
+    ingest_file(connection, first)
+    connection.execute("UPDATE price_history SET seen_on = seen_on - 7")  # loaded a week ago
+    connection.commit()
+    ingest_file(connection, second)
+    refresh(connection, parts, settings)
+    assert rows(connection, "SELECT price FROM price_history ORDER BY seen_on") == [(9000,), (8000,)]
+    assert rows(
+        connection, "SELECT ad_count, median_price, change FROM gpu_price_trend ORDER BY seen_on"
+    ) == [(1, 9000, None), (1, 8000, -1000)]
