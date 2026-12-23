@@ -88,6 +88,18 @@ def test_short_ads_are_not_merged_as_reposts(settings: Settings) -> None:
     assert len(clean_ads(ads, settings).accepted) == 2
 
 
+def test_one_shop_text_under_several_laptops_is_not_a_repost(settings: Settings) -> None:
+    text = "Garantie 6 mois. Livraison partout au Maroc, paiement à la livraison. Derb Ghallef, Casablanca."
+    ads = [
+        make_ad("MSI Katana 15 i7-12650H RTX 4060 16 Go RAM", text, 9500, id="1"),
+        make_ad("HP Victus 15 i5-12450H RTX 3050 8 Go RAM", text, 6000, id="2"),
+        make_ad("MSI Katana 15 i7-12650H RTX 4060 16 Go RAM PROMO", text, 9200, id="3"),
+    ]
+    result = clean_ads(ads, settings)
+    assert {ad.id for ad in result.accepted} == {"2", "3"}  # 3 is 1 posted again, cheaper
+    assert [(ad.id, ad.reason) for ad in result.rejected] == [("1", R.DUPLICATE)]
+
+
 @pytest.mark.parametrize(
     ("text", "expected"),
     [

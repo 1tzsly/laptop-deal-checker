@@ -11,7 +11,7 @@ from src.clean.filters import reject_after_specs, reject_before_specs
 from src.config import Settings
 from src.extract.cpu_table import complete_cpu
 from src.extract.specs import extract_specs
-from src.models import CleanAd, RawAd, RejectedAd, RejectionReason
+from src.models import CleanAd, LaptopSpecs, RawAd, RejectedAd, RejectionReason
 from src.normalize import fingerprint_text
 
 # Below this many characters a description is too generic to identify a repost.
@@ -32,11 +32,16 @@ class CleanResult:
         return dict(sorted(counts.items(), key=lambda item: (-item[1], item[0])))
 
 
-def fingerprint(ad: RawAd) -> str:
-    """Same text means same laptop. Short texts also need the same price and city."""
+def fingerprint(ad: RawAd, specs: LaptopSpecs) -> str:
+    """Same text and same parts mean same laptop. Short texts also need the same price and city.
+
+    The parts are needed because shops paste one text ("Garantie 6 mois, livraison...")
+    under many different laptops.
+    """
     description = fingerprint_text(ad.description)
     if len(description) >= _MIN_DISTINCTIVE_TEXT:
-        key = description
+        parts = (specs.model, specs.gpu, specs.cpu, specs.ram_gb, specs.storage_gb)
+        key = "|".join([description, *map(str, parts)])
     else:
         key = f"{fingerprint_text(ad.title)}|{description}|{ad.price}|{ad.city.lower()}"
     return hashlib.sha256(key.encode("utf-8")).hexdigest()
@@ -58,7 +63,7 @@ def clean_one(ad: RawAd, settings: Settings) -> CleanAd | RejectionReason:
         date=ad.date,
         seller_type=ad.seller_type,
         specs=complete_cpu(specs, f"{ad.title}\n{ad.description}"),
-        fingerprint=fingerprint(ad),
+        fingerprint=fingerprint(ad, specs),
     )
 
 
