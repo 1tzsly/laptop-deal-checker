@@ -213,6 +213,9 @@ page it cannot read does not block the others, but the run is marked as failed.
 
 `price_history` keeps one price per ad and per day. The day is when the page was loaded,
 not when you saved it, so keep Docker running and add pages on the day you save them.
+The `gpu_price_trend` view gives the median asking price of used ads for each GPU and day,
+with the change since the previous day on file. A median of very few ads says little, so
+read it next to `ad_count`.
 
 ```bash
 docker compose exec postgres psql -U laptop -c "SELECT * FROM price_stats ORDER BY ad_count DESC LIMIT 10"

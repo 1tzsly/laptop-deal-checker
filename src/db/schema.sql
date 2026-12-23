@@ -74,3 +74,25 @@ CREATE TABLE IF NOT EXISTS price_stats (
     computed_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (match_level, model, gpu, cpu, condition_band)
 );
+
+-- Median asking price of used ads per GPU and day, and the change since the previous date
+-- on file for that GPU. clean_ads holds only accepted ads, so new and sealed ones are
+-- the only ones left to exclude.
+CREATE OR REPLACE VIEW gpu_price_trend AS
+WITH daily AS (
+    SELECT c.gpu,
+           h.seen_on,
+           count(*) AS ad_count,
+           percentile_cont(0.5) WITHIN GROUP (ORDER BY h.price) AS median_price
+    FROM price_history h
+    JOIN clean_ads c ON c.id = h.ad_id
+    WHERE c.condition <> 'new' AND c.gpu <> 'unknown'
+    GROUP BY c.gpu, h.seen_on
+)
+SELECT gpu,
+       seen_on,
+       ad_count,
+       median_price,
+       median_price - lag(median_price) OVER (PARTITION BY gpu ORDER BY seen_on) AS change
+FROM daily
+ORDER BY gpu, seen_on;
