@@ -203,13 +203,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--rows", type=parse_rows, metavar="A-B", help="score only these ads, in file order (e.g. 51-100)")
     parser.add_argument("--errors", action="store_true", help="list every wrong value")
     parser.add_argument("--template", type=int, metavar="N", help="print an empty label file for N ads from --pages")
+    parser.add_argument("--out", type=Path, help="write the template to this UTF-8 file instead of printing it")
     args = parser.parse_args(argv)
     try:
         if args.template:
             if not args.pages:
                 parser.error("--template needs --pages")
             ads = list(AvitoNextDataHtmlSource(args.pages).read())
-            print(json.dumps(template(ads, args.template), ensure_ascii=False, indent=2))
+            text = json.dumps(template(ads, args.template), ensure_ascii=False, indent=2)
+            if not args.out:
+                print(text)
+                return 0
+            with args.out.open("x", encoding="utf-8") as handle:  # never overwrite filled-in labels
+                handle.write(text + "\n")
             return 0
         labels = load_labels(args.labels, args.pages)[args.rows or slice(None)]
     except (SourceError, OSError, ValueError, KeyError) as error:

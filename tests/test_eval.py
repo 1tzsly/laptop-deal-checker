@@ -109,3 +109,15 @@ def test_template_starts_without_labels(capsys: pytest.CaptureFixture[str]) -> N
     ads = json.loads(capsys.readouterr().out)["ads"]
     assert len({ad["id"] for ad in ads}) == 5
     assert all(set(ad["expected"].values()) == {None} for ad in ads)
+
+
+def test_template_can_be_written_to_a_file_once(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    target = tmp_path / "labels.json"
+    args = ["--template", "5", "--pages", str(FIXTURES), "--out", str(target)]
+    assert main(args) == 0
+    assert len(json.loads(target.read_text(encoding="utf-8"))["ads"]) == 5
+    target.write_text("filled in", encoding="utf-8")
+    assert main(args) == 2
+    assert target.read_text(encoding="utf-8") == "filled in"

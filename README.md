@@ -157,7 +157,7 @@ shop name starting with `SAMPLE` makes reports print a caution line.
 then score the extractors:
 
 ```bash
-python -m src.eval.evaluate --template 200 --pages data/raw > data/labeled/my_ads.json
+python -m src.eval.evaluate --template 200 --pages data/raw --out data/labeled/my_ads.json
 ```
 
 ```bash
@@ -166,6 +166,10 @@ python -m src.eval.evaluate data/labeled/my_ads.json --errors
 
 Add `--rows 51-100` to score only those ads, in file order. That lets you keep some labelled
 ads aside and check fixes against ads that did not guide them.
+
+To measure accuracy on unseen ads, save new pages into `data/new/` (git ignores them) and
+point `--pages` there. `--out` writes UTF-8 and refuses to replace an existing file, so it
+works in Windows PowerShell, where `>` would not.
 
 Write `"unknown"` when the ad does not state a value, and leave `null` for anything you
 did not check. For each field the script prints:
@@ -223,6 +227,12 @@ read it next to `ad_count`.
 
 ```bash
 docker compose exec postgres psql -U laptop -c "SELECT * FROM price_stats ORDER BY ad_count DESC LIMIT 10"
+```
+
+To see which GPU and CPU pairs still have fewer than 5 used ads:
+
+```bash
+docker compose exec postgres psql -U laptop -c "SELECT gpu, cpu, count(*) AS used_ads FROM clean_ads WHERE condition <> 'new' AND gpu <> 'unknown' AND cpu <> 'unknown' GROUP BY gpu, cpu ORDER BY used_ads DESC"
 ```
 
 This setup is for one computer: both ports listen on localhost only, and Airflow runs in

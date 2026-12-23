@@ -231,6 +231,7 @@ __marimo__/
 !tests/fixtures/synthetic_*.html
 data/raw/*
 !data/raw/.gitkeep
+data/new/
 data/processed/
 data/dumps/
 data/labeled/*
