@@ -131,6 +131,16 @@ def test_price_and_text_can_come_from_standard_input(
     assert "00 00 00" not in out
 
 
+@pytest.mark.parametrize("layout", ["{title}\n{text}", "{title} {text}", "{title}\n10 500 DH\nRabat\n{text}\nil y a 2 jours"])
+def test_a_pasted_ad_is_not_compared_with_its_own_copy_in_the_saved_pages(
+    layout: str, references: list[str], capsys: pytest.CaptureFixture[str]
+) -> None:
+    ad = KATANAS[1]
+    pasted = layout.format(title=ad["title"], text=ad["description"])
+    assert main(["check", *references, "--price", "10500", "--condition", "Très bon", "--json", pasted]) == 0
+    assert json.loads(capsys.readouterr().out)["match_counts"]["model+gpu+cpu"] == 5  # 6 with its own copy
+
+
 def test_ad_file_and_redirected_output_work_on_windows(
     references: list[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

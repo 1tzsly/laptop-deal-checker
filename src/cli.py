@@ -12,7 +12,7 @@ import json
 import os
 import sys
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -34,6 +34,7 @@ from src.ingest.avito_html import AvitoNextDataHtmlSource
 from src.ingest.privacy import redact_contacts
 from src.ingest.source import SourceError
 from src.models import SPEC_FIELDS, UNKNOWN, CleanAd, CpuSource, RawAd, RejectionReason, SellerType
+from src.normalize import fingerprint_text
 
 _CONDITIONS = ("Neuf", "Comme neuf", "Très bon", "Bon", "Correct", "Endommagé")
 
@@ -45,21 +46,43 @@ class Context:
     settings: Settings
     parts: PartsPriceTable
     new_prices: NewPriceTable
+    saved_ads: list[RawAd]
     market: list[UsedAd]
 
     def judge(self, ad: CleanAd) -> Report:
         return judge(ad, self.market, self.parts, self.new_prices, self.settings)
 
+    def without(self, pasted_text: str) -> Context:
+        """The same context without the saved copy of a pasted ad, or any repost of it.
+
+        A pasted ad has no id, and its lines rarely match the saved page: the website puts
+        the price and the city between the title and the description.
+        """
+        pasted = f" {fingerprint_text(pasted_text)} "
+        copies = [ad for ad in self.saved_ads if _is_inside(ad, pasted)]
+        cleaned = [ad for copy in copies if isinstance(ad := clean_one(copy, self.settings), CleanAd)]
+        ids, fingerprints = {ad.id for ad in cleaned}, {ad.fingerprint for ad in cleaned}
+        market = [u for u in self.market if u.ad.id not in ids and u.ad.fingerprint not in fingerprints]
+        return replace(self, market=market)
+
+
+def _is_inside(ad: RawAd, pasted: str) -> bool:
+    title, description = fingerprint_text(ad.title), fingerprint_text(ad.description)
+    # A short title such as "MSI Katana 15" could be part of somebody else's ad.
+    is_distinctive = len(title) + len(description) >= 30 or pasted.strip() == title
+    return is_distinctive and f" {title} " in pasted and (not description or f" {description} " in pasted)
+
 
 def build_context(args: argparse.Namespace) -> Context:
     settings = load_settings(args.settings)
     parts = PartsPriceTable.load(args.ram_ssd_prices)
-    market: list[UsedAd] = []
+    saved_ads: list[RawAd] = []
     if args.market.exists() and (args.market.is_file() or any(args.market.glob("*.htm*"))):
-        market = used_market(_clean(args.market, settings).accepted, parts, settings)
+        saved_ads = list(AvitoNextDataHtmlSource(args.market).read())
     else:
         print(f"note: no saved pages in {args.market}, so there is no used market to compare with.\n", file=sys.stderr)  # fmt: skip
-    return Context(settings, parts, NewPriceTable.load(args.new_prices), market)
+    market = used_market(clean_ads(saved_ads, settings).accepted, parts, settings)
+    return Context(settings, parts, NewPriceTable.load(args.new_prices), saved_ads, market)
 
 
 def _clean(path: Path, settings: Settings) -> CleanResult:
@@ -161,7 +184,8 @@ def run_check(args: argparse.Namespace) -> int:
             end = "Ctrl-Z and Enter" if os.name == "nt" else "Ctrl-D"
             print(f"Paste the ad (title on the first line), then press {end}:", file=sys.stderr)
         text = sys.stdin.read()
-    title, _, description = redact_contacts(text.strip()).partition("\n")
+    text = redact_contacts(text.strip())
+    title, _, description = text.partition("\n")
     if not title:
         print("error: the ad is empty", file=sys.stderr)
         return 2
@@ -177,7 +201,7 @@ def run_check(args: argparse.Namespace) -> int:
         id="pasted", title=title, description=description, price=price, city=UNKNOWN,
         date=UNKNOWN, condition=args.condition or UNKNOWN, seller_type=SellerType(args.seller),
     )  # fmt: skip
-    context = build_context(args)
+    context = build_context(args).without(text)
     outcome = clean_one(raw, context.settings)
     if isinstance(outcome, RejectionReason):
         print(f"NO VERDICT: this ad was filtered out ({outcome}).")

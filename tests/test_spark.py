@@ -44,6 +44,7 @@ def many_ads(raw_ads: list[RawAd]) -> list[RawAd]:
             rng.choice(
                 [
                     replace(ad, id=f"copy-{number}", price=price, description=f"{ad.description} numero {number}"),
+                    replace(ad, id=f"broken-{number}", condition="Endommagé", description=f"{ad.description} casse {number}"),
                     replace(ad, id=f"repost-{number}", price=price, date=date),
                     replace(ad, price=price, date=date),
                     replace(ad, date=date, description=f"{ad.description} modifié {number}"),

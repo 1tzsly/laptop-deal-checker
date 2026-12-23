@@ -123,8 +123,8 @@ bundles, things that are not laptops, and duplicates.
 
 **Comparing.**
 
-1. New and sealed laptops never enter the used market. Shop and private ads are compared
-   together and counted separately.
+1. New, sealed and damaged laptops never enter the used market. Shop and private ads are
+   compared together and counted separately.
 2. Prices are adjusted to 16 GB RAM and a 512 GB SSD, by no more than the shop cost of
    the difference.
 3. Matching starts with the same model, GPU and CPU in similar condition. With fewer than
@@ -137,8 +137,8 @@ bundles, things that are not laptops, and duplicates.
 5. New prices can override that. Asking as much as a new one is `overpriced`. Asking less
    than 20% below new is `poor value`. This check runs even without used ads to compare.
 
-An ad is never compared with itself or its own repost. The thresholds are in
-`config/settings.json`.
+An ad is never compared with itself or its own repost, including an ad you paste that is
+also in your saved pages. The thresholds are in `config/settings.json`.
 
 ## Your own data
 

@@ -87,6 +87,19 @@ def test_adjustment_is_capped_at_the_shop_upgrade_cost(settings: Settings) -> No
 # --- matching
 
 
+def test_broken_laptops_do_not_lower_the_price_of_working_ones(
+    market: list[UsedAd], parts: PartsPriceTable, settings: Settings
+) -> None:
+    broken = replace(KATANA, condition="damaged")
+    broken_ads = [clean(p, broken, f"broken-{p}") for p in (2000, 2500, 3000, 3500)]
+    with_broken = [*market, *used_market(broken_ads, parts, settings)]
+    assert judge(clean(7000), with_broken, parts, NO_NEW_PRICES, settings).verdict == Verdict.GOOD_DEAL
+    # The same holds one level wider, where the condition is not part of the key.
+    other_model = clean(7000, replace(KATANA, model="unknown"))
+    report = judge(other_model, with_broken, parts, NO_NEW_PRICES, settings)
+    assert (report.match.level, report.match.counts[1]) == (MatchLevel.GPU_CPU, (MatchLevel.GPU_CPU, 5))
+
+
 def test_new_and_sealed_ads_stay_out_of_the_used_market(
     cleaned: CleanResult, parts: PartsPriceTable, settings: Settings
 ) -> None:

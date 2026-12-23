@@ -79,7 +79,7 @@ def test_stored_results_match_python(
             connection,
             "SELECT gpu, cpu, percentile_cont(0.25) WITHIN GROUP (ORDER BY adjusted_price),"
             " percentile_cont(0.5) WITHIN GROUP (ORDER BY adjusted_price) FROM clean_ads"
-            " WHERE condition <> 'new' GROUP BY gpu, cpu",
+            " WHERE condition NOT IN ('new', 'damaged') GROUP BY gpu, cpu",
         )
     ) >= {(g.gpu, g.cpu, g.stats.q1, g.stats.median) for g in groups if g.match_level == "gpu+cpu"}
 

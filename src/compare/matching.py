@@ -10,7 +10,7 @@ from src.compare.adjust import adjustment
 from src.compare.reference import PartsPriceTable
 from src.config import Settings
 from src.extract.cpu import cpu_family, is_exact_cpu
-from src.models import UNKNOWN, CleanAd, LaptopSpecs, condition_band
+from src.models import UNKNOWN, CleanAd, Condition, LaptopSpecs, condition_band
 
 
 class MatchLevel(StrEnum):
@@ -65,10 +65,14 @@ def family_key(specs: LaptopSpecs) -> GpuCpuKey | None:
 def used_market(
     ads: Iterable[CleanAd], parts: PartsPriceTable, settings: Settings
 ) -> list[UsedAd]:
-    """Every used ad, shop and private alike. Brand-new and sealed ads are left out."""
+    """Every used laptop in working order, shop and private alike.
+
+    New and sealed ones are left out. So are damaged ones: the price of a laptop with a
+    broken screen says nothing about the price of one that works.
+    """
     market: list[UsedAd] = []
     for ad in ads:
-        if ad.is_new:
+        if ad.is_new or ad.specs.condition == Condition.DAMAGED:
             continue
         change = adjustment(ad.specs, parts, settings)
         market.append(UsedAd(ad, ad.price + change.total_dh, not change.notes))

@@ -87,9 +87,8 @@ def _keep_first(frame: DataFrame, key: str, order: list[Column]) -> tuple[DataFr
 
 def price_stats_frame(accepted: DataFrame) -> DataFrame:
     """Quartiles of adjusted used prices for every group, at all three match levels."""
-    with_gpu = accepted.where(
-        (F.col("condition") != str(Condition.NEW)) & (F.col("gpu") != UNKNOWN)
-    )
+    in_market = ~F.col("condition").isin(str(Condition.NEW), str(Condition.DAMAGED))
+    with_gpu = accepted.where(in_market & (F.col("gpu") != UNKNOWN))
     used = with_gpu.where(F.col("exact_cpu") == 1)
     with_model = used.where(F.col("model") != UNKNOWN)
     exact = _stats(with_model, ["model", "gpu", "cpu", "condition_band"], MatchLevel.EXACT)
