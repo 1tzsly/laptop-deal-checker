@@ -1,0 +1,485 @@
+{
+  "note": "Invented ads, labelled by hand from the text alone. 'unknown' means the ad does not say.",
+  "ads": [
+    {
+      "id": "sample-01",
+      "title": "PC portable gamer MSI Katana 15 B13VFK",
+      "description": "Je vends mon Katana 15 acheté l'an dernier.\nProcesseur Intel Core i7-13620H\nRTX 4060 8 Go\n16 Go de RAM DDR5\nSSD 1 To\nÉcran 15.6\" Full HD 144Hz",
+      "declared_condition": "Très bon",
+      "expected": {
+        "brand": "MSI",
+        "model": "MSI Katana 15",
+        "cpu": "Intel Core i7-13620H",
+        "gpu": "RTX 4060",
+        "gpu_wattage": "unknown",
+        "ram_gb": 16,
+        "storage_gb": 1024,
+        "storage_type": "ssd",
+        "screen_size": 15.6,
+        "screen_resolution": "1920x1080",
+        "screen_hz": 144,
+        "condition": "very_good"
+      }
+    },
+    {
+      "id": "sample-02",
+      "title": "Asus TUF F15 i5 RTX 3050",
+      "description": "i5-11400H / RTX 3050 4GB / 8GB RAM / SSD 512GB. Chargeur 200W original.",
+      "declared_condition": "Bon",
+      "expected": {
+        "brand": "ASUS",
+        "model": "ASUS TUF Gaming F15",
+        "cpu": "Intel Core i5-11400H",
+        "gpu": "RTX 3050",
+        "gpu_wattage": "unknown",
+        "ram_gb": 8,
+        "storage_gb": 512,
+        "storage_type": "ssd",
+        "screen_size": "unknown",
+        "screen_resolution": "unknown",
+        "screen_hz": "unknown",
+        "condition": "good"
+      }
+    },
+    {
+      "id": "sample-03",
+      "title": "Laptop gamer HP Victus 16 tres propre",
+      "description": "Ryzen 5 5600H, RTX 3060 6gb (TGP 95W), 16gb ram, 512 ssd nvme, ecran 16.1 pouces 144hz",
+      "declared_condition": "Très bon",
+      "expected": {
+        "brand": "HP",
+        "model": "HP Victus 16",
+        "cpu": "AMD Ryzen 5 5600H",
+        "gpu": "RTX 3060",
+        "gpu_wattage": 95,
+        "ram_gb": 16,
+        "storage_gb": 512,
+        "storage_type": "ssd",
+        "screen_size": 16.1,
+        "screen_resolution": "unknown",
+        "screen_hz": 144,
+        "condition": "very_good"
+      }
+    },
+    {
+      "id": "sample-04",
+      "title": "لابتوب كيمر لينوفو Legion 5",
+      "description": "معالج Ryzen 7 5800H\nكارت غرافيك RTX 3060\nرام 16 جيجا\nSSD 512 جيجا\nشاشة 15.6 بوصة 165Hz\nحالة ممتازة",
+      "declared_condition": "unknown",
+      "expected": {
+        "brand": "Lenovo",
+        "model": "Lenovo Legion 5",
+        "cpu": "AMD Ryzen 7 5800H",
+        "gpu": "RTX 3060",
+        "gpu_wattage": "unknown",
+        "ram_gb": 16,
+        "storage_gb": 512,
+        "storage_type": "ssd",
+        "screen_size": 15.6,
+        "screen_resolution": "unknown",
+        "screen_hz": 165,
+        "condition": "very_good"
+      }
+    },
+    {
+      "id": "sample-05",
+      "title": "pc gamer acer nitro 5 mazal ndif",
+      "description": "i5 10300h, gtx 1650 4go, ram 16go, 256 ssd + 1to hdd, batterie mzyana, li mhtam yjini whatsapp",
+      "declared_condition": "Bon",
+      "expected": {
+        "brand": "Acer",
+        "model": "Acer Nitro 5",
+        "cpu": "Intel Core i5-10300H",
+        "gpu": "GTX 1650",
+        "gpu_wattage": "unknown",
+        "ram_gb": 16,
+        "storage_gb": 256,
+        "storage_type": "ssd+hdd",
+        "screen_size": "unknown",
+        "screen_resolution": "unknown",
+        "screen_hz": "unknown",
+        "condition": "good"
+      }
+    },
+    {
+      "id": "sample-06",
+      "title": "Gaming laptop Dell G15 5520",
+      "description": "Excellent condition. Intel Core i7-12700H, NVIDIA RTX 3060 6GB 140W, 32GB DDR5, 1TB NVMe SSD, 15.6 inch FHD 165Hz",
+      "declared_condition": "Très bon",
+      "expected": {
+        "brand": "Dell",
+        "model": "Dell G15",
+        "cpu": "Intel Core i7-12700H",
+        "gpu": "RTX 3060",
+        "gpu_wattage": 140,
+        "ram_gb": 32,
+        "storage_gb": 1024,
+        "storage_type": "ssd",
+        "screen_size": 15.6,
+        "screen_resolution": "1920x1080",
+        "screen_hz": 165,
+        "condition": "very_good"
+      }
+    },
+    {
+      "id": "sample-07",
+      "title": "ASUS ROG Strix G16 neuf jamais ouvert",
+      "description": "Core i9-14900HX, RTX 4070, 32 Go DDR5, SSD 1 To, écran 16 pouces 2560x1600 240 Hz. Sous blister avec garantie.",
+      "declared_condition": "Neuf",
+      "expected": {
+        "brand": "ASUS",
+        "model": "ASUS ROG Strix G16",
+        "cpu": "Intel Core i9-14900HX",
+        "gpu": "RTX 4070",
+        "gpu_wattage": "unknown",
+        "ram_gb": 32,
+        "storage_gb": 1024,
+        "storage_type": "ssd",
+        "screen_size": 16.0,
+        "screen_resolution": "2560x1600",
+        "screen_hz": 240,
+        "condition": "new"
+      }
+    },
+    {
+      "id": "sample-08",
+      "title": "PC portable gamer",
+      "description": "Bonjour je vends mon pc gamer, il marche très bien, tous les jeux. Pas de reprise.",
+      "declared_condition": "unknown",
+      "expected": {
+        "brand": "unknown",
+        "model": "unknown",
+        "cpu": "unknown",
+        "gpu": "unknown",
+        "gpu_wattage": "unknown",
+        "ram_gb": "unknown",
+        "storage_gb": "unknown",
+        "storage_type": "unknown",
+        "screen_size": "unknown",
+        "screen_resolution": "unknown",
+        "screen_hz": "unknown",
+        "condition": "unknown"
+      }
+    },
+    {
+      "id": "sample-09",
+      "title": "MSI GF63 Thin 11UC",
+      "description": "Intel i5 11ème génération, 8 Go de RAM extensible à 64 Go, 512 Go de SSD",
+      "declared_condition": "Bon",
+      "expected": {
+        "brand": "MSI",
+        "model": "MSI GF63 Thin",
+        "cpu": "Intel Core i5 gen 11",
+        "gpu": "RTX 3050",
+        "gpu_wattage": "unknown",
+        "ram_gb": 8,
+        "storage_gb": 512,
+        "storage_type": "ssd",
+        "screen_size": "unknown",
+        "screen_resolution": "unknown",
+        "screen_hz": "unknown",
+        "condition": "good"
+      }
+    },
+    {
+      "id": "sample-10",
+      "title": "Pc portable Lenovo LOQ RTX 4050",
+      "description": "Modèle LOQ 15IRX9, i5-13450HX, 24 Go RAM (8+16), 512 Go SSD, dalle IPS 144 Hz, comme neuf, utilisé 3 mois",
+      "declared_condition": "Très bon",
+      "expected": {
+        "brand": "Lenovo",
+        "model": "Lenovo LOQ 15",
+        "cpu": "Intel Core i5-13450HX",
+        "gpu": "RTX 4050",
+        "gpu_wattage": "unknown",
+        "ram_gb": 24,
+        "storage_gb": 512,
+        "storage_type": "ssd",
+        "screen_size": "unknown",
+        "screen_resolution": "unknown",
+        "screen_hz": 144,
+        "condition": "very_good"
+      }
+    },
+    {
+      "id": "sample-11",
+      "title": "PC Gamer RTX 3070 32Go",
+      "description": "RTX 3060 Laptop, Ryzen 7 5800H, RAM 32 Go, SSD 1 To",
+      "declared_condition": "Très bon",
+      "expected": {
+        "brand": "unknown",
+        "model": "unknown",
+        "cpu": "AMD Ryzen 7 5800H",
+        "gpu": "unknown",
+        "gpu_wattage": "unknown",
+        "ram_gb": 32,
+        "storage_gb": 1024,
+        "storage_type": "ssd",
+        "screen_size": "unknown",
+        "screen_resolution": "unknown",
+        "screen_hz": "unknown",
+        "condition": "very_good"
+      }
+    },
+    {
+      "id": "sample-12",
+      "title": "HP Omen 15 GTX 1660 Ti",
+      "description": "Core i7-9750H, 16 Go, disque dur 1 To + SSD 256 Go, écran 15.6 FHD 144 Hz",
+      "declared_condition": "Bon",
+      "expected": {
+        "brand": "HP",
+        "model": "HP Omen 15",
+        "cpu": "Intel Core i7-9750H",
+        "gpu": "GTX 1660 Ti",
+        "gpu_wattage": "unknown",
+        "ram_gb": 16,
+        "storage_gb": 256,
+        "storage_type": "ssd+hdd",
+        "screen_size": 15.6,
+        "screen_resolution": "1920x1080",
+        "screen_hz": 144,
+        "condition": "good"
+      }
+    },
+    {
+      "id": "sample-13",
+      "title": "Predator Helios 300",
+      "description": "Predator avec i7 10750H et RTX 2060. 16 GO DE MEMOIRE VIVE. HDD 1TO SEULEMENT. Quelques rayures.",
+      "declared_condition": "Correct",
+      "expected": {
+        "brand": "Acer",
+        "model": "Acer Predator Helios 300",
+        "cpu": "Intel Core i7-10750H",
+        "gpu": "RTX 2060",
+        "gpu_wattage": "unknown",
+        "ram_gb": 16,
+        "storage_gb": 1024,
+        "storage_type": "hdd",
+        "screen_size": "unknown",
+        "screen_resolution": "unknown",
+        "screen_hz": "unknown",
+        "condition": "fair"
+      }
+    },
+    {
+      "id": "sample-14",
+      "title": "Msi stealth 15M i7 11375H",
+      "description": "RTX 3060 max-q 65w, 16 gb ddr4, 1 tb ssd, 15.6 144hz, etat 9/10",
+      "declared_condition": "Très bon",
+      "expected": {
+        "brand": "MSI",
+        "model": "MSI Stealth 15M",
+        "cpu": "Intel Core i7-11375H",
+        "gpu": "RTX 3060",
+        "gpu_wattage": 65,
+        "ram_gb": 16,
+        "storage_gb": 1024,
+        "storage_type": "ssd",
+        "screen_size": 15.6,
+        "screen_resolution": "unknown",
+        "screen_hz": 144,
+        "condition": "very_good"
+      }
+    },
+    {
+      "id": "sample-15",
+      "title": "Asus ROG Zephyrus G14 Ryzen 9",
+      "description": "Ryzen 9 5900HS + RTX 3060. Mémoire 16 Go, stockage 1 To, écran 14 pouces QHD 120 Hz",
+      "declared_condition": "Très bon",
+      "expected": {
+        "brand": "ASUS",
+        "model": "ASUS ROG Zephyrus G14",
+        "cpu": "AMD Ryzen 9 5900HS",
+        "gpu": "RTX 3060",
+        "gpu_wattage": "unknown",
+        "ram_gb": 16,
+        "storage_gb": 1024,
+        "storage_type": "unknown",
+        "screen_size": 14.0,
+        "screen_resolution": "2560x1440",
+        "screen_hz": 120,
+        "condition": "very_good"
+      }
+    },
+    {
+      "id": "sample-16",
+      "title": "PC portable gamer HP Pavilion Gaming 15",
+      "description": "Ryzen 5 4600H, GTX 1650, 8 Go RAM, 512 Go SSD. Écran cassé, le reste fonctionne.",
+      "declared_condition": "Bon",
+      "expected": {
+        "brand": "HP",
+        "model": "HP Pavilion Gaming 15",
+        "cpu": "AMD Ryzen 5 4600H",
+        "gpu": "GTX 1650",
+        "gpu_wattage": "unknown",
+        "ram_gb": 8,
+        "storage_gb": 512,
+        "storage_type": "ssd",
+        "screen_size": "unknown",
+        "screen_resolution": "unknown",
+        "screen_hz": "unknown",
+        "condition": "damaged"
+      }
+    },
+    {
+      "id": "sample-17",
+      "title": "Gigabyte G5 KF i5 12500H",
+      "description": "rtx 4060 | 16gb ddr4 | 512gb ssd | fhd 144hz",
+      "declared_condition": "Très bon",
+      "expected": {
+        "brand": "Gigabyte",
+        "model": "Gigabyte G5",
+        "cpu": "Intel Core i5-12500H",
+        "gpu": "RTX 4060",
+        "gpu_wattage": "unknown",
+        "ram_gb": 16,
+        "storage_gb": 512,
+        "storage_type": "ssd",
+        "screen_size": "unknown",
+        "screen_resolution": "1920x1080",
+        "screen_hz": 144,
+        "condition": "very_good"
+      }
+    },
+    {
+      "id": "sample-18",
+      "title": "Lenovo Legion Pro 5 16ARX8",
+      "description": "Ryzen 7 7745HX, RTX 4070 (8 Go GDDR6), 32 Go (2x16) DDR5 5200 MHz, 1 To, 16\" WQXGA 240Hz",
+      "declared_condition": "Très bon",
+      "expected": {
+        "brand": "Lenovo",
+        "model": "Lenovo Legion Pro 5",
+        "cpu": "AMD Ryzen 7 7745HX",
+        "gpu": "RTX 4070",
+        "gpu_wattage": "unknown",
+        "ram_gb": 32,
+        "storage_gb": 1024,
+        "storage_type": "unknown",
+        "screen_size": 16.0,
+        "screen_resolution": "2560x1600",
+        "screen_hz": 240,
+        "condition": "very_good"
+      }
+    },
+    {
+      "id": "sample-19",
+      "title": "Laptop MSI Cyborg 15 presque neuf",
+      "description": "Core i7 12650H - RTX 4050 6 Go - 16 Go DDR5 - 512 Go NVMe",
+      "declared_condition": "unknown",
+      "expected": {
+        "brand": "MSI",
+        "model": "MSI Cyborg 15",
+        "cpu": "Intel Core i7-12650H",
+        "gpu": "RTX 4050",
+        "gpu_wattage": "unknown",
+        "ram_gb": 16,
+        "storage_gb": 512,
+        "storage_type": "ssd",
+        "screen_size": "unknown",
+        "screen_resolution": "unknown",
+        "screen_hz": "unknown",
+        "condition": "like_new"
+      }
+    },
+    {
+      "id": "sample-20",
+      "title": "Alienware m15 R6",
+      "description": "i7-11800H, RTX 3070 8 Go, 16 Go RAM, SSD 1 To, 360 Hz. La batterie est à changer.",
+      "declared_condition": "Bon",
+      "expected": {
+        "brand": "Dell",
+        "model": "Alienware M15",
+        "cpu": "Intel Core i7-11800H",
+        "gpu": "RTX 3070",
+        "gpu_wattage": "unknown",
+        "ram_gb": 16,
+        "storage_gb": 1024,
+        "storage_type": "ssd",
+        "screen_size": "unknown",
+        "screen_resolution": "unknown",
+        "screen_hz": 360,
+        "condition": "good"
+      }
+    },
+    {
+      "id": "sample-21",
+      "title": "Acer Nitro V 15 Ryzen 7",
+      "description": "Ryzen 7 7735HS, RTX 4050, 16 Go de ram, cinq cent douze giga ssd",
+      "declared_condition": "Très bon",
+      "expected": {
+        "brand": "Acer",
+        "model": "Acer Nitro V 15",
+        "cpu": "AMD Ryzen 7 7735HS",
+        "gpu": "RTX 4050",
+        "gpu_wattage": "unknown",
+        "ram_gb": 16,
+        "storage_gb": 512,
+        "storage_type": "ssd",
+        "screen_size": "unknown",
+        "screen_resolution": "unknown",
+        "screen_hz": "unknown",
+        "condition": "very_good"
+      }
+    },
+    {
+      "id": "sample-22",
+      "title": "Razer Blade 15 2021",
+      "description": "i7-10875H / RTX 3070 / 16GB / 1TB SSD / QHD 165Hz",
+      "declared_condition": "Très bon",
+      "expected": {
+        "brand": "Razer",
+        "model": "Razer Blade 15",
+        "cpu": "Intel Core i7-10875H",
+        "gpu": "RTX 3070",
+        "gpu_wattage": "unknown",
+        "ram_gb": 16,
+        "storage_gb": 1024,
+        "storage_type": "ssd",
+        "screen_size": "unknown",
+        "screen_resolution": "2560x1440",
+        "screen_hz": 165,
+        "condition": "very_good"
+      }
+    },
+    {
+      "id": "sample-23",
+      "title": "Asus tuf a15 ryzen 7",
+      "description": "ryzen 7 4800h gtx 1660ti 6gb 16gb ram 1tb ssd 144hz",
+      "declared_condition": "Bon",
+      "expected": {
+        "brand": "ASUS",
+        "model": "ASUS TUF Gaming A15",
+        "cpu": "AMD Ryzen 7 4800H",
+        "gpu": "GTX 1660 Ti",
+        "gpu_wattage": "unknown",
+        "ram_gb": 16,
+        "storage_gb": 1024,
+        "storage_type": "ssd",
+        "screen_size": "unknown",
+        "screen_resolution": "unknown",
+        "screen_hz": 144,
+        "condition": "good"
+      }
+    },
+    {
+      "id": "sample-24",
+      "title": "PC gamer portable i7 4eme gen",
+      "description": "GTX 860M, 8go ddr3, disque dur 1000 Go, 17 pouces full hd",
+      "declared_condition": "Correct",
+      "expected": {
+        "brand": "unknown",
+        "model": "unknown",
+        "cpu": "Intel Core i7 gen 4",
+        "gpu": "GTX 860",
+        "gpu_wattage": "unknown",
+        "ram_gb": 8,
+        "storage_gb": 1024,
+        "storage_type": "unknown",
+        "screen_size": 17.0,
+        "screen_resolution": "1920x1080",
+        "screen_hz": "unknown",
+        "condition": "fair"
+      }
+    }
+  ]
+}
