@@ -52,16 +52,25 @@ def test_seller_identity_never_leaves_the_reader(raw_ads: list[RawAd]) -> None:
 @pytest.mark.parametrize(
     "text",
     ["0600000000", "06 00 00 00 00", "06.00.00.00.00", "+212600000000", "+212 6 00 00 00 00",
-     "00212 600-000000", "٠٦٠٠٠٠٠٠٠٠", "vendeur@example.com", "https://wa.me/212600000000"],
+     "00212 600-000000", "٠٦٠٠٠٠٠٠٠٠", "vendeur@example.com", "https://wa.me/212600000000",
+     "(06)00000000", "06_00_00_00_00", "06*00*00*00*00", "06/00/00/00/00"],
 )  # fmt: skip
 def test_contact_details_are_redacted(text: str) -> None:
     redacted = redact_contacts(f"Appelez {text} merci")
     assert text not in redacted
-    assert redacted.startswith("Appelez [")
+    assert redacted.startswith(("Appelez [", "Appelez (["))
     assert redacted.endswith("] merci")
 
 
-@pytest.mark.parametrize("text", ["prix 7500 DH", "RTX 5060 i7-13620H 16Go", "FX506LHB-0512", "3 400 DH 512 Go"])
+@pytest.mark.parametrize("word", ["Tel", "whatsapp", "هاتف"])
+def test_a_phone_glued_to_a_word_is_redacted(word: str) -> None:
+    assert redact_contacts(f"{word}0600000000") == f"{word}[phone]"
+
+
+@pytest.mark.parametrize("text", [
+    "prix 7500 DH", "RTX 5060 i7-13620H 16Go", "FX506LHB-0512", "3 400 DH 512 Go",
+    "RTX 3060 512 16 144", "i7-10750H 16 512 144", "RTX 2070 8 16 512 144", "GTX 1060 6 16 256 1000",
+])  # fmt: skip
 def test_specs_and_prices_are_not_mistaken_for_phones(text: str) -> None:
     assert redact_contacts(text) == text
 
