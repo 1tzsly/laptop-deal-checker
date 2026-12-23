@@ -212,7 +212,7 @@ in `data/raw/` that it has not seen before, then rebuilds `clean_ads` and `price
 page it cannot read does not block the others, but the run is marked as failed.
 
 ```bash
-docker compose exec postgres psql -U tracker -c "SELECT * FROM price_stats ORDER BY ad_count DESC LIMIT 10"
+docker compose exec postgres psql -U laptop -c "SELECT * FROM price_stats ORDER BY ad_count DESC LIMIT 10"
 ```
 
 This setup is for one computer: both ports listen on localhost only, and Airflow runs in

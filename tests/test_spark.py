@@ -1,4 +1,4 @@
-"""Stage 4 must give the same answers as Stage 3, to the last decimal."""
+"""The Spark version must give the same answers as the plain Python one, to the last decimal."""
 
 from __future__ import annotations
 

@@ -5,17 +5,17 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: tracker
+      POSTGRES_USER: laptop
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env first}
-      POSTGRES_DB: tracker
+      POSTGRES_DB: laptop
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./docker/create-airflow-db.sql:/docker-entrypoint-initdb.d/10-airflow.sql:ro
-      - ./src/db/schema.sql:/docker-entrypoint-initdb.d/20-tracker.sql:ro
+      - ./src/db/schema.sql:/docker-entrypoint-initdb.d/20-laptop.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U tracker -d airflow"]
+      test: ["CMD-SHELL", "pg_isready -U laptop -d airflow"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -30,18 +30,18 @@ services:
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
-      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://tracker:${POSTGRES_PASSWORD}@postgres:5432/airflow
-      TRACKER_DATABASE_URL: postgresql://tracker:${POSTGRES_PASSWORD}@postgres:5432/tracker
-      TRACKER_RAW_DIR: /opt/tracker/data/raw
-      PYTHONPATH: /opt/tracker
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://laptop:${POSTGRES_PASSWORD}@postgres:5432/airflow
+      LAPTOP_DATABASE_URL: postgresql://laptop:${POSTGRES_PASSWORD}@postgres:5432/laptop
+      LAPTOP_RAW_DIR: /opt/laptop/data/raw
+      PYTHONPATH: /opt/laptop
     ports:
       - "127.0.0.1:${AIRFLOW_PORT:-8080}:8080"
     volumes:
       - ./airflow/dags:/opt/airflow/dags:ro
-      - ./src:/opt/tracker/src:ro
-      - ./config:/opt/tracker/config:ro
-      - ./data/reference:/opt/tracker/data/reference:ro
-      - ./data/raw:/opt/tracker/data/raw:ro
+      - ./src:/opt/laptop/src:ro
+      - ./config:/opt/laptop/config:ro
+      - ./data/reference:/opt/laptop/data/reference:ro
+      - ./data/raw:/opt/laptop/data/raw:ro
     restart: unless-stopped
 
 volumes:

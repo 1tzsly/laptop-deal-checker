@@ -16,13 +16,13 @@ from typing import Any
 
 from airflow.sdk import dag, task
 
-RAW_DIR = Path(os.environ.get("TRACKER_RAW_DIR", "/opt/tracker/data/raw"))
+RAW_DIR = Path(os.environ.get("LAPTOP_RAW_DIR", "/opt/laptop/data/raw"))
 
 
 def _connect() -> Any:
     import psycopg2
 
-    return closing(psycopg2.connect(os.environ["TRACKER_DATABASE_URL"]))
+    return closing(psycopg2.connect(os.environ["LAPTOP_DATABASE_URL"]))
 
 
 @dag(
@@ -31,7 +31,7 @@ def _connect() -> Any:
     catchup=False,
     max_active_runs=1,
     default_args={"retries": 1, "retry_delay": timedelta(minutes=1)},
-    tags=["price-tracker"],
+    tags=["laptop-prices"],
     doc_md=__doc__,
 )
 def process_saved_pages() -> None:

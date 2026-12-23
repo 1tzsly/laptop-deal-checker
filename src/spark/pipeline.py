@@ -1,4 +1,4 @@
-"""The cleaning and price statistics of Stages 1 and 3, on Spark DataFrames.
+"""The cleaning and price statistics of the plain Python version, on Spark DataFrames.
 
 The text rules run as a UDF around the same ``clean_one`` as the Python version:
 rewriting hundreds of regexes in Spark SQL would only create a second set of
