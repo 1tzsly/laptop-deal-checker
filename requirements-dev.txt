@@ -1,0 +1,4 @@
+# The core (src/ingest, extract, clean, compare, eval and the CLI) needs only Python 3.12.
+pytest>=8,<10
+ruff>=0.9
+mypy>=1.14

@@ -1,0 +1,103 @@
+from __future__ import annotations
+
+import pytest
+
+from src.clean.pipeline import CleanResult, clean_ads, clean_one
+from src.clean.price_text import find_asking_price
+from src.config import Settings
+from src.models import CleanAd, RawAd, RejectionReason
+from tests.conftest import make_ad
+
+R = RejectionReason
+
+
+@pytest.mark.parametrize(
+    ("title", "description", "price", "reason"),
+    [
+        ("Chargeur PC portable gamer Asus", "", 500, R.ACCESSORY),
+        ("Asus Chargeur Adaptateur PC portable", "", 500, R.ACCESSORY),
+        ("Sac à dos gaming pour PC portable", "", 900, R.ACCESSORY),
+        ("Ram DDR5 32GB", "pour PC portable", 2700, R.ACCESSORY),
+        ("كرسي جيمنج", "", 1400, R.ACCESSORY),
+        ("Recherche PC gamer", "", 4000, R.WANTED),
+        ("PC portable gamer", "Je cherche un pc portable gamer RTX 3060", 4000, R.WANTED),
+        ("kan9leb 3la pc gamer", "", 4000, R.WANTED),
+        ("PC gamer", "RTX 3060, boitier NZXT, alimentation 650W", 7000, R.NOT_A_LAPTOP),
+        ("PC gamer RTX 2060 Super", "", 4500, R.NOT_A_LAPTOP),
+        ("PS5 et PC portable gamer", "", 9000, R.BUNDLE),
+        ("2 PC portables gamer", "", 9000, R.MULTI_LAPTOP),
+        ("PC gamer", "Plusieurs PC portables gamer disponibles", 9000, R.MULTI_LAPTOP),
+        ("HP Victus 15 RTX 4050", "", None, R.MISSING_PRICE),
+        ("HP Victus 15 RTX 4050", "", 1, R.FAKE_PRICE),
+        ("HP Victus 15 RTX 4050", "", 1111, R.FAKE_PRICE),
+        ("HP Victus 15 RTX 4050", "", 12345, R.FAKE_PRICE),
+        ("HP Victus 15 RTX 4050", "", 999999, R.FAKE_PRICE),
+        ("HP Victus 15 RTX 4050", "900 DH par mois", 900, R.MONTHLY_INSTALMENT),
+        ("HP Victus 15 RTX 4050 1200dh/mois", "", 1200, R.MONTHLY_INSTALMENT),
+        ("Lenovo ThinkPad T14", "i7-10510U", 3000, R.NON_GAMING),
+        ("PC portable gamer", "Quadro T1000", 5700, R.NON_GAMING),
+        ("PC portable gamer", "i7-1165G7, Intel Iris Xe", 3000, R.NON_GAMING),
+    ],
+)
+def test_rejections(
+    title: str, description: str, price: int | None, reason: R, settings: Settings
+) -> None:
+    assert clean_one(make_ad(title, description, price), settings) == reason
+
+
+@pytest.mark.parametrize(
+    ("title", "description"),
+    [
+        ("Asus TUF F15 16 Go RAM RTX 3050", "chargeur original, souris et sac offerts"),
+        ("HP Victus 15 RTX 4050", "Pour ceux qui recherchent la puissance"),
+        ("HP Victus 15 RTX 4050", "Échange possible contre PC portable + 2000 DH"),
+        ("HP Victus 15 RTX 4050", "Facilité de paiement 700 DH par mois"),
+        ("HP Victus 15 RTX 4050", "Utilisé 10 mois, garantie 2 mois"),
+        ("Acer Nitro 5 PC portable gamer", "RTX 3060"),
+        ("PC portable gamer", "très bonne machine"),
+    ],
+)
+def test_traps_that_must_be_kept(title: str, description: str, settings: Settings) -> None:
+    outcome = clean_one(make_ad(title, description), settings)
+    assert isinstance(outcome, CleanAd)
+    assert outcome.price == 8000
+
+
+def test_every_rejection_is_counted(raw_ads: list[RawAd], cleaned: CleanResult) -> None:
+    assert cleaned.total == len(raw_ads) == 24
+    assert cleaned.rejection_counts() == {
+        "duplicate_or_repost": 2, "accessory": 1, "bundle_with_other_goods": 1, "fake_price": 1,
+        "missing_price": 1, "monthly_instalment": 1, "multi_laptop": 1, "non_gaming_laptop": 1,
+        "not_a_laptop": 1, "wanted_ad": 1,
+    }  # fmt: skip
+
+
+def test_the_latest_repost_is_kept(cleaned: CleanResult) -> None:
+    kept = {ad.id: ad.price for ad in cleaned.accepted}
+    assert kept["1310"] == 8600
+    assert "1003" not in kept
+
+
+def test_short_ads_are_not_merged_as_reposts(settings: Settings) -> None:
+    text = "RTX 3060 16 Go RAM"
+    ads = [make_ad("PC portable gamer", text, 7000, id="1"), make_ad("PC portable gamer", text, 7500, id="2")]
+    assert len(clean_ads(ads, settings).accepted) == 2
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Prix : 7 800 DH", 7800),
+        ("HP Victus 8500dh", 8500),
+        ("15.000 DH prix fixe", 15000),
+        ("الثمن ٧٥٠٠ درهم", 7500),
+        ("8000 DH, échange possible contre PC + 2000 DH", 8000),
+        ("24 500 DH au lieu de 27 900 DH", 24500),
+        ("Échange contre PC + 2000 DH", "unknown"),
+        ("900 DH par mois", "unknown"),
+        ("RTX 4060 16 Go 512 Go", "unknown"),
+        ("7000 DH ou 8000 DH", "unknown"),
+    ],
+)
+def test_asking_price_in_text(text: str, expected: object) -> None:
+    assert find_asking_price(text).value == expected

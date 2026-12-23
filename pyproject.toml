@@ -1,0 +1,29 @@
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "RUF"]
+ignore = [
+    "RUF001", "RUF002", "RUF003", # Arabic letters and typographic quotes are data here
+    "E501",                       # a few regexes and table rows are clearer on one line
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src", "tests"]
+known-third-party = ["airflow"]   # not the repository's airflow/ folder
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src", "tests"]
+exclude = ["tests/test_dag.py"]
+
+[[tool.mypy.overrides]]
+module = ["airflow.*", "psycopg2.*"]
+ignore_missing_imports = true

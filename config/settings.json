@@ -1,0 +1,8 @@
+{
+  "min_comparables": 5,
+  "poor_value_threshold": 0.20,
+  "min_plausible_price_dh": 800,
+  "max_plausible_price_dh": 100000,
+  "baseline_ram_gb": 16,
+  "baseline_storage_gb": 512
+}
