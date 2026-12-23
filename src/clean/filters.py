@@ -5,8 +5,9 @@ from __future__ import annotations
 import re
 
 from src.config import Settings
-from src.extract.gpu import is_gaming_gpu, mentions_desktop_gpu, mentions_integrated_only
-from src.extract.model import is_gaming_family, is_non_gaming_family
+from src.extract.cpu import extract_cpu
+from src.extract.gpu import is_gaming_gpu, mentions_desktop_gpu, mentions_integrated_only, states_gpu
+from src.extract.model import extract_model, is_gaming_family, is_non_gaming_family
 from src.models import UNKNOWN, LaptopSpecs, RawAd, RejectionReason
 from src.normalize import fold
 
@@ -24,6 +25,8 @@ _ACCESSORY = re.compile(
     r"table|bureau|chaise|fauteuil|pate thermique|metal liquide|volant|manette|gamepad|kit|tapis|webcam|micro|hub|"
     r"ventilateurs?|cable|reseau|livraison|geforce|combo|pack gaming|cloud iii|controller|headset|charger|backpack|cooler)(?![a-z])"
 )  # fmt: skip
+# What comes just before an accessory that is only an extra: "avec sa souris", "+ sacoche".
+_EXTRA = re.compile(r"(?:\b(?:avec|plus|et)|\+) ?(?:\w+ )?\Z")
 _DESKTOP = tuple(
     re.compile(p)
     for p in (
@@ -33,10 +36,17 @@ _DESKTOP = tuple(
         r"carte mere\b[^\n]{0,20}\b[abhxz]\d{3}m?\b|\b[abhxz][4-8][1-9]0m?\b",
         r"watercooling|aio \d{3}|ventirad",
         r"i[3579][ \-]?\d{4,5}(?:f|kf|k|ks)\b",
+        r"(?<![a-z0-9])(?:ryzen ?|r)[3579][ \-]*\d{4} ?(?:x3d|xt|x|gt|g)\b",
+        # Desktops that carry the name of a laptop family.
+        r"\b(?:omen|victus) ?\d\d ?l\b|\baurora\b|\blegion (?:tower|t\d)\b|\bnitro 50\b|\bmsi (?:trident|aegis|codex)\b",
     )
 )
+# Sellers write "je cherche à vendre" and "je cherche un échange" too.
+_LOOKING_FOR = r"(?:re)?cherche\b(?! (?:a vendre|(?:une? )?(?:bon )?(?:echange|acheteur|acquereur)))"
 _WANTED = re.compile(
-    r"\A(?:je )?(?:re)?cherche\b|\Aachete? |\A(?:wanted|wtb|looking for)\b|\bje (?:re)?cherche (?:un|une|a acheter|pc|laptop)|"
+    rf"\A(?:je )?{_LOOKING_FOR}|\A(?:wanted|wtb|looking for)\b|\bje {_LOOKING_FOR}(?= (?:une?|a acheter|pc|laptop))|"
+    # "Achète PC portable", but not "Acheté il y a 6 mois": both lose their accents.
+    r"\A(?:j'|je )?(?:achete|achat)(?: (?:de|des|d'une?|une?|vos|votre|tout|tous))* (?:pc|laptops?|ordinateurs?|portables?)\b|"
     r"\bbesoin d'un (?:pc|laptop|ordinateur)|\bje (?:veux|souhaite|voudrais) acheter|\b(?:want|looking) to buy"
 )
 _OTHER_GOODS = re.compile(
@@ -58,23 +68,29 @@ _PER_MONTH = re.compile(
 _MONTHLY_TITLE = re.compile(r"par mois|/ ?mois|mensualite|mensuel")
 
 
-def _is_accessory(title: str) -> bool:
+def _is_accessory(title: str, text: str) -> bool:
     """An accessory is named before any laptop: "Chargeur PC portable Asus"."""
     accessory = _ACCESSORY.search(title)
     if accessory is None:
         return False
-    laptop = min(
-        (m.start() for p in (_LAPTOP, _PC_GAMER) if (m := p.search(title))), default=len(title)
-    )
+    before = title[: accessory.start()]
+    if _LAPTOP.search(before) or _PC_GAMER.search(before) or is_mobile_text(before):
+        return False
+    # "MSI Katana 15 ... carte graphique RTX 4060" and "Asus TUF RTX 3050 avec souris" sell the
+    # laptop. "MSI Katana 15 chargeur" does not, and says nothing about the CPU or GPU.
+    names_laptop = _names_model(before) or (is_gaming_family(before) and _EXTRA.search(before))
+    if names_laptop and (states_gpu(text) or extract_cpu(text).value != UNKNOWN):
+        return False
     # "Livraison PC HP Pavilion" sells the PC; "Livraison partout au Maroc" sells nothing yet.
     if accessory[0] == "livraison" and re.search(r"(?<![a-z])(?:pc|laptop)(?![a-z])", title):
         return False
-    named_first = accessory.start() < laptop
     # "Asus TUF F15 16 Go RAM 512 SSD" lists its parts; "Ram DDR5 32GB" is a part.
     parts_list = accessory[0] in ("ram", "ssd", "disque", "disque dur", "ecran", "batterie", "geforce")
-    if parts_list and accessory.start() > 3:
-        return False
-    return named_first
+    return not (parts_list and accessory.start() > 3)
+
+
+def _names_model(title: str) -> bool:
+    return extract_model(title).value != UNKNOWN
 
 
 def _is_monthly(ad: RawAd, title: str, text: str) -> bool:
@@ -94,8 +110,9 @@ def is_fake_price(price: int, settings: Settings) -> bool:
     if not settings.min_plausible_price_dh <= price <= settings.max_plausible_price_dh:
         return True
     digits = str(price)
-    # 1111, 99999, 12345: typed to get past the form. Round prices such as 5000 are fine.
-    return len(set(digits)) == 1 or digits in "123456789"
+    # 1111, 99999, 12345: typed to get past the form. Round prices such as 5000 are fine,
+    # and so is 9999, the usual shop price just under 10 000.
+    return price != 9_999 and (len(set(digits)) == 1 or digits in "123456789")
 
 
 def reject_before_specs(ad: RawAd, settings: Settings) -> RejectionReason | None:
@@ -104,9 +121,9 @@ def reject_before_specs(ad: RawAd, settings: Settings) -> RejectionReason | None
     text = f"{title}\n{description}"
     if _WANTED.search(title) or _WANTED.search(description):
         return RejectionReason.WANTED
-    if _is_accessory(title):
+    if _is_accessory(title, text):
         return RejectionReason.ACCESSORY
-    laptop_in_title = bool(_LAPTOP.search(title))
+    laptop_in_title = bool(_LAPTOP.search(title)) or _names_model(title)
     desktop_signals = sum(bool(p.search(text)) for p in _DESKTOP) + mentions_desktop_gpu(text)
     if desktop_signals >= (2 if laptop_in_title else 1) and not is_mobile_text(text):
         return RejectionReason.NOT_A_LAPTOP

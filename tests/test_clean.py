@@ -24,8 +24,19 @@ R = RejectionReason
         ("Recherche PC gamer", "", 4000, R.WANTED),
         ("PC portable gamer", "Je cherche un pc portable gamer RTX 3060", 4000, R.WANTED),
         ("kan9leb 3la pc gamer", "", 4000, R.WANTED),
+        ("Achète PC portable gamer", "", 4000, R.WANTED),
+        ("J'achète vos pc gamer portable", "RTX 3060 minimum", 4000, R.WANTED),
+        ("Achat pc portable gamer", "", 4000, R.WANTED),
         ("PC gamer", "RTX 3060, boitier NZXT, alimentation 650W", 7000, R.NOT_A_LAPTOP),
         ("PC gamer RTX 2060 Super", "", 4500, R.NOT_A_LAPTOP),
+        ("PC gamer Ryzen 5 5600X RTX 3060", "", 7000, R.NOT_A_LAPTOP),
+        ("HP Omen 25L RTX 3070", "i7 12700, 16 Go", 9000, R.NOT_A_LAPTOP),
+        ("HP Victus 15L RTX 3060", "", 8000, R.NOT_A_LAPTOP),
+        ("Alienware Aurora R13 RTX 3080", "", 15000, R.NOT_A_LAPTOP),
+        ("Lenovo Legion Tower 5 RTX 3070", "", 9000, R.NOT_A_LAPTOP),
+        ("MSI Katana 15 chargeur 240W", "Original", 900, R.ACCESSORY),
+        ("Carte graphique Asus TUF RTX 3070", "", 3500, R.ACCESSORY),
+        ("Clavier et souris gamer Asus TUF", "", 900, R.ACCESSORY),
         ("PS5 et PC portable gamer", "", 9000, R.BUNDLE),
         ("2 PC portables gamer", "", 9000, R.MULTI_LAPTOP),
         ("PC gamer", "Plusieurs PC portables gamer disponibles", 9000, R.MULTI_LAPTOP),
@@ -61,12 +72,27 @@ def test_rejections(
         ("PC portable gamer", "très bonne machine"),
         ("Livraison gratuite PC HP Victus 15", "RTX 4050"),
         ("HP Victus 15 RTX 4050", "8000 DH : dernier prix"),
+        ("HP Victus 15 RTX 4050", "Acheté il y a 6 mois chez Electroplanet, facture disponible"),
+        ("Acheté neuf : HP Victus 15 RTX 4050", ""),
+        ("HP Victus 15 RTX 4050", "Je cherche un échange contre un PC fixe"),
+        ("PC portable gamer", "Je cherche à vendre mon PC, RTX 3060"),
+        ("MSI Katana 15 RTX 4060", "i7 13ème génération, alimentation 200W d'origine"),
+        ("HP Victus 15 RTX 4050", "Support Cooler Master offert"),
+        ("MSI Katana 15 processeur i7 carte graphique RTX 4060", ""),
+        ("Asus TUF RTX 3050 avec souris", ""),
+        ("Lenovo Legion i7-12700H RTX 3060 + sacoche", ""),
+        ("MSI GE66 Ryzen 9 7945HX3D RTX 4090", ""),
     ],
 )
 def test_traps_that_must_be_kept(title: str, description: str, settings: Settings) -> None:
     outcome = clean_one(make_ad(title, description), settings)
     assert isinstance(outcome, CleanAd)
     assert outcome.price == 8000
+
+
+@pytest.mark.parametrize(("price", "kept"), [(9999, True), (99999, False), (8888, False), (9998, True)])
+def test_9999_is_a_shop_price_and_not_a_placeholder(price: int, kept: bool, settings: Settings) -> None:
+    assert isinstance(clean_one(make_ad("HP Victus 15 RTX 4050", price=price), settings), CleanAd) == kept
 
 
 def test_every_rejection_is_counted(raw_ads: list[RawAd], cleaned: CleanResult) -> None:

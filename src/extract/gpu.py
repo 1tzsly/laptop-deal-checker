@@ -106,6 +106,10 @@ def is_gaming_gpu(gpu: str) -> bool:
     return bool(re.match(r"RTX \d{4}|RX \d{4}", gpu))
 
 
+def states_gpu(text: str) -> bool:
+    return bool(_gpus_in(text))
+
+
 def mentions_integrated_only(text: str) -> bool:
     return not _gpus_in(text) and bool(_INTEGRATED.search(fold(text)))
 
