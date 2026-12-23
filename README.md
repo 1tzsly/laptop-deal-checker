@@ -17,7 +17,9 @@ yourself and the tool reads the files.
 >   on the saved pages. Only 12 got a used-price verdict, all of them `rough` (matched by CPU
 >   family, not by the same CPU). The other 41 verdicts rest only on the invented shop prices.
 > - **Accuracy was not measured on unseen ads.** How often the tool misreads a new ad is unknown.
-> - **The data is from 23 December 2026.** Prices change after that day.
+> - **The data is from 23 December 2026.** Prices change after that day. The ad counts in this
+>   README were measured before the later fixes to duplicates, filters and damaged laptops, and
+>   have not been measured again since.
 
 ## Quick start
 
@@ -26,8 +28,7 @@ The tool needs Python 3.12 and nothing else.
 ```bash
 git clone https://github.com/1tzsly/laptop-deal-checker.git
 cd laptop-deal-checker
-python -m src.cli check --market tests/fixtures --price 9500 --condition "Très bon" \
-  "MSI Katana 15 gamer, i7-12650H, RTX 4060 8 Go, 32 Go RAM, 1 To SSD"
+python -m src.cli check --market tests/fixtures --price 9500 --condition "Très bon" "MSI Katana 15 gamer, i7-12650H, RTX 4060 8 Go, 32 Go RAM, 1 To SSD"
 ```
 
 ```text
@@ -117,9 +118,11 @@ the i5). A likely CPU never replaces the ad's own words and is never used to mat
 qualifies for filling in yet: most sources are spec sheets of single configurations, which
 cannot prove that no other CPU was sold.
 
-**Filtering.** Rejected ads are counted by reason: accessories, non-gaming laptops,
-wanted ads, missing or fake prices, monthly instalments, several laptops in one ad,
-bundles, things that are not laptops, and duplicates.
+**Filtering.** An ad seen on several pages is judged on its latest copy. Rejected ads are
+counted by reason: accessories, non-gaming laptops, wanted ads, missing or fake prices, monthly
+instalments, several laptops in one ad, bundles, things that are not laptops, and duplicates.
+The same text with the same parts is a repost, so the latest one counts. The same text with
+other parts is a shop's standard text, so every laptop counts.
 
 **Comparing.**
 
