@@ -32,17 +32,17 @@ python -m src.cli check --market tests/fixtures --price 9500 --condition "Très 
 
 ```text
 VERDICT: GOOD DEAL
-  - Adjusted price 7,449 DH is below the cheapest quarter of comparable used ads (Q1 8,487 DH).
+  - Adjusted price 6,749 DH is below the cheapest quarter of comparable used ads (Q1 8,612 DH).
   - No local new price on file for this model and GPU.
 
 Asking price        9,500 DH
-RAM adjustment      -1,100 DH
+RAM adjustment      -1,800 DH
 Storage adjustment  -951 DH
-Adjusted price      7,449 DH  (as if 16 GB RAM + 512 GB SSD)
+Adjusted price      6,749 DH  (as if 16 GB RAM + 512 GB SSD)
 
 Match level         model+gpu+cpu (model+gpu+cpu: 6, gpu+cpu: 6, gpu+cpu family: 6)
-Used median         8,624 DH
-IQR range           8,487 to 8,912 DH
+Used median         8,774 DH
+IQR range           8,612 to 8,975 DH
 Compared ads        6 (2 shop, 4 private)
 New price           not on file for this model and GPU
 
@@ -261,7 +261,9 @@ database. GitHub Actions runs all of them on every push.
 - **New prices are rough.** Few offers stand behind each one, and the RAM and storage of the
   shop's laptop are not adjusted for, so a model sold only with 32 GB looks dearer. Le Store
   sells both new and second-hand laptops, and "new" is its own description.
-- **RAM and SSD prices are thin.** One or two offers per size, DDR4 and DDR5 mixed.
+- **RAM and SSD prices are thin.** One or two offers per size, DDR4 and DDR5 mixed. The only
+  16 GB stick is a DDR5 one. A shop also listed a 16 GB DDR4 stick at 399 DH, half the price
+  of an 8 GB one. It is left out as a likely out-of-date listing.
 - **Data collection.** Pages are saved by hand from a browser. Whether Avito's terms allow
   this use has not been confirmed. Check them before collecting more or publishing results.
 - **Too few ads.** The 14 pages hold 465 listings, of which 205 are used gaming laptops. Only
