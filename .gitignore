@@ -248,3 +248,4 @@ airflow/plugins/
 spark-warehouse/
 metastore_db/
 derby.log
+snapshot.json

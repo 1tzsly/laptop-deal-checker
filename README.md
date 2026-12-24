@@ -9,6 +9,8 @@ solid to compare with, it says `not enough data`.
 Gaming laptops only. There is no scraper and no web page: you save search pages
 yourself and the tool reads the files.
 
+![Median used asking price by GPU, and verdict counts, for the pages saved on 23 December 2026](docs/images/snapshot-2026-12-23.png)
+
 > **Read this before you trust a verdict**
 >
 > - **The shop prices are a small snapshot.** They were read from four Moroccan shop websites
@@ -237,6 +239,31 @@ docker compose exec postgres psql -U laptop -c "SELECT gpu, cpu, count(*) AS use
 
 This setup is for one computer: both ports listen on localhost only, and Airflow runs in
 its single-container `standalone` mode.
+
+## Pictures and dashboards
+
+The picture at the top shows one day of saved pages, so it has no trend. It was drawn with
+matplotlib, not with a dashboard tool:
+
+```bash
+pip install matplotlib
+python -m src.cli pages data/raw --json > snapshot.json
+python docs/snapshot_chart.py snapshot.json 2026-12-23
+```
+
+In Windows PowerShell 5, run `cmd /c "python -m src.cli pages data/raw --json > snapshot.json"`
+for the second line, so that the file stays UTF-8.
+
+For a Power BI version, export the `gpu_price_trend` view once it holds two or more dates:
+
+```bash
+docker compose exec postgres psql -U laptop -c "\copy (SELECT * FROM gpu_price_trend) TO '/tmp/gpu_price_trend.csv' CSV HEADER"
+docker compose cp postgres:/tmp/gpu_price_trend.csv .
+```
+
+In Power BI Desktop, choose **Get data > Text/CSV** and pick the file. Add a line chart with
+`seen_on` on the X axis, `median_price` on the Y axis and `gpu` as the legend, and put
+`ad_count` in the tooltips.
 
 ## Tests
 
